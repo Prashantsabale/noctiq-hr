@@ -1,0 +1,707 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UBOS Web Portal — Noctic HR Edition</title><style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0f1226;color:#e8eaf6}
+a{color:#8ab4ff}button{background:#3b4bd8;color:#fff;border:0;padding:8px 14px;border-radius:8px;cursor:pointer;margin:2px}
+button.sec{background:#23284d}button.danger{background:#8e2b3c}button:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{background:#171b38;color:#e8eaf6;border:1px solid #333a6e;border-radius:8px;padding:8px;margin:2px;min-width:140px}
+#login{max-width:420px;margin:8vh auto;background:#171b38;padding:28px;border-radius:16px}
+#app{display:flex;min-height:100vh}#side{width:250px;background:#12152e;padding:14px;overflow-y:auto;max-height:100vh;position:sticky;top:0}
+#side h2{font-size:17px;margin:4px 0 10px}.grp{color:#8f96c9;font-size:11px;letter-spacing:.08em;margin:14px 0 4px}
+.nav{display:block;width:100%;text-align:left;background:none;padding:7px 9px;border-radius:7px;color:#cfd4f5}
+.nav:hover,.nav.on{background:#23284d;color:#fff}#main{flex:1;padding:20px;overflow-x:auto}
+#top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.card{background:#171b38;border:1px solid #262c55;border-radius:14px;padding:16px;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.kpi{font-size:28px;font-weight:700}.lbl{color:#9aa1cf;font-size:12px}
+table{border-collapse:collapse;width:100%;margin:8px 0}th,td{border-bottom:1px solid #262c55;padding:7px;text-align:left;font-size:14px}
+th{color:#9aa1cf}.tabs button.on{background:#3b4bd8}.tabs button{background:#23284d}
+.bar{height:14px;background:#3b4bd8;border-radius:4px;margin:3px 0}.muted{color:#9aa1cf}.ok{color:#5fd68a}.bad{color:#ff7b8a}
+pre{background:#0b0e22;padding:12px;border-radius:10px;overflow:auto;white-space:pre-wrap}
+@media(max-width:760px){#side{width:180px}#main{padding:12px}}
+
+/* --- Noctic HR edition upgrade: premium dark/light, motion, palette, drawer --- */
+:root{--bg:#05070e;--surface:#0b1020;--card:#11172e;--border:rgba(255,255,255,.08);--text:#e8eaf6;--muted:#9aa1cf;--accent:#6366f1;--accent2:#06b6d4}
+html[data-theme=light]{--bg:#f4f6fb;--surface:#ffffff;--card:#ffffff;--border:#dde3f0;--text:#141a2e;--muted:#5b6486}
+body{background:var(--bg);color:var(--text);transition:background .3s,color .3s}
+.card{background:var(--card);border-color:var(--border);animation:rise .35s ease both;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.card{animation:none}.bar{transition:none}}
+#side{background:var(--surface)} .nav:hover,.nav.on{background:linear-gradient(90deg,rgba(99,102,241,.35),rgba(6,182,212,.18))}
+button{background:linear-gradient(90deg,var(--accent),var(--accent2));transition:transform .15s,opacity .15s}
+button:hover{transform:translateY(-1px)} button.sec{background:#23284d}
+html[data-theme=light] button.sec{background:#e6eaf6;color:#141a2e}
+html[data-theme=light] input,html[data-theme=light] select,html[data-theme=light] textarea{background:#fff;color:#141a2e;border-color:#c9d2ea}
+.bar{background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .6s ease}
+.kpi{background:linear-gradient(90deg,#a5b4fc,#67e8f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+html[data-theme=light] .kpi{color:#3730a3;background:none}
+.edition{color:var(--accent2);font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin:-6px 0 10px}
+#login{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--border)}
+.aurora{position:absolute;inset:-40%;background:radial-gradient(circle at 30% 30%,rgba(99,102,241,.45),transparent 45%),radial-gradient(circle at 75% 70%,rgba(6,182,212,.35),transparent 45%),radial-gradient(circle at 60% 20%,rgba(16,185,129,.25),transparent 40%);filter:blur(30px);animation:drift 12s ease-in-out infinite alternate;pointer-events:none}
+@keyframes drift{from{transform:translate(-3%,-2%) scale(1)}to{transform:translate(3%,3%) scale(1.08)}}
+#login>*{position:relative}
+#palette,#drawer{position:fixed;inset:0;background:rgba(3,5,12,.6);backdrop-filter:blur(4px);z-index:50}
+.pal-box{max-width:520px;margin:10vh auto;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;animation:rise .2s ease both}
+.pal-box input{width:100%} #pal_list{max-height:50vh;overflow:auto;margin-top:8px}
+.drawer-box{position:absolute;right:0;top:0;height:100%;width:min(380px,90vw);background:var(--card);border-left:1px solid var(--border);padding:18px;overflow:auto;animation:slidein .25s ease both}
+@keyframes slidein{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+.kanban{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.kcard{border:1px solid var(--border);border-radius:10px;padding:10px;margin:8px 0;background:var(--surface)}
+.plan:hover{border-color:var(--accent2)}
+</style></head><body><div id="root"></div><script>// UBOS calculation engines (JS port of Kotlin domain rules)
+// Statutory: PF 12%+12%, ceiling 15000 till 2026-09-16, 25000 from 2026-09-17 (MoL&E/PIB via UBOS rule packs)
+// ESI employee 0.75% employer 3.25%, ceiling 21000 (ESIC). Maharashtra PT slabs. TDS new regime estimate.
+(function(g){
+'use strict';
+const r2=n=>Math.round((+n||0)*100)/100;
+function pfCeiling(dateStr){ return (dateStr&&dateStr>='2026-09-17')?25000:15000; }
+function pf(wage,dateStr){ const base=Math.min(+wage||0,pfCeiling(dateStr)); const ee=r2(base*0.12); return {base,employee:ee,employer:ee,eps:r2(base*0.0833),epfEmployer:r2(ee-base*0.0833)}; }
+function esi(gross){ const w=+gross||0; if(w>21000||w<=0) return {applicable:false,employee:0,employer:0}; return {applicable:true,employee:r2(w*0.0075),employer:r2(w*0.0325)}; }
+function ptMH(gross,month,gender){ const w=+gross||0; if(gender==='F') return w<=25000?0:(month===2?300:200);
+  if(w<=7500)return 0; if(w<=10000)return 175; return month===2?300:200; }
+function tdsAnnual(taxable){ // new regime slabs, standard deduction handled by caller; rebate to 12L
+  const t=Math.max(0,+taxable||0); if(t<=1200000) return 0;
+  const slabs=[[400000,0],[800000,.05],[1200000,.10],[1600000,.15],[2000000,.20],[2400000,.25],[Infinity,.30]];
+  let tax=0,prev=0; for(const[cap,rate]of slabs){ if(t>prev) tax+=(Math.min(t,cap)-prev)*rate; prev=cap; }
+  return r2(tax*1.04); } // +4% cess
+function payroll(emp,opts){ opts=opts||{}; const days=opts.daysInMonth||30, paid=opts.paidDays==null?days:opts.paidDays;
+  const f=days?paid/days:0; const basic=r2((+emp.basic||0)*f), hra=r2((+emp.hra||0)*f), allow=r2((+emp.allowances||0)*f);
+  const overtime=r2(+opts.overtime||0), bonus=r2(+opts.bonus||0), variable=r2(+opts.variable||0), flex=r2(+opts.flexible||0);
+  const gross=r2(basic+hra+allow+overtime+bonus+variable+flex);
+  const pfWage=basic; const P=pf(pfWage,opts.date), E=esi(gross), PT=ptMH(gross,opts.month||1,emp.gender);
+  const annualTaxable=Math.max(0,gross*12-75000); const tds=r2(tdsAnnual(annualTaxable)/12);
+  const loan=r2(+opts.loanRecovery||0), other=r2(+opts.otherDeductions||0);
+  const deductions=r2(P.employee+E.employee+PT+tds+loan+other);
+  return {basic,hra,allowances:allow,overtime,bonus,variable,flexible:flex,gross,pfWage,pf:P,esi:E,pt:PT,tds,loanRecovery:loan,otherDeductions:other,deductions,net:r2(gross-deductions),
+    employerCost:r2(gross+P.employer+E.employer),paidDays:paid,daysInMonth:days}; }
+function pfEcr(rows){ // rows: {uan,name,gross,pfWage,pfEe,pfEr,eps}
+  return rows.filter(x=>x.uan).map(x=>[x.uan,x.name,Math.round(x.gross),Math.round(x.pfWage),Math.round(x.pfWage),Math.round(x.pfWage),
+    Math.round(x.pfEe),Math.round(x.eps),Math.round(x.pfEr-x.eps),0,0].join('#~#')).join('\n'); }
+function bankCsv(rows){ const head='Account Number,IFSC,Beneficiary Name,Amount,Mode,Reference';
+  const lines=rows.map(x=>[x.account,x.ifsc,'"'+String(x.name).replace(/"/g,'""')+'"',r2(x.amount),x.amount>=200000?'RTGS':'NEFT',x.ref||'SALARY'].join(','));
+  const total=r2(rows.reduce((s,x)=>s+(+x.amount||0),0));
+  return head+'\n'+lines.join('\n')+'\nCONTROL,'+rows.length+',,,'+total+',,'; }
+function emi(principal,annualRatePct,months){ const P=+principal||0,n=+months||0,r=(+annualRatePct||0)/1200;
+  if(!P||!n) return {emi:0,schedule:[],totalInterest:0};
+  const e=r?P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1):P/n; let bal=P,totInt=0; const sch=[];
+  for(let i=1;i<=n;i++){ const interest=r2(bal*r); let princ=r2(e-interest); if(i===n)princ=r2(bal);
+    const pay=r2(princ+interest); bal=r2(bal-princ); totInt=r2(totInt+interest);
+    sch.push({month:i,payment:pay,principal:princ,interest,balance:Math.max(0,bal)}); }
+  return {emi:r2(e),schedule:sch,totalInterest:totInt,totalPayable:r2(P+totInt)}; }
+function gratuity(basicDa,years,cap){ cap=cap==null?2000000:cap; if(years<5)return 0;
+  const y=Math.round(years); return Math.min(cap,r2((+basicDa||0)*15/26*y)); }
+function fnf(o){ const pending=r2((+o.monthlyGross||0)*(+o.pendingDays||0)/(+o.daysInMonth||30));
+  const leaveEnc=r2((+o.leaveDays||0)*(+o.basic||0)/26);
+  const grat=gratuity(o.basic,o.yearsOfService);
+  const earn=r2(pending+leaveEnc+grat+(+o.bonus||0)+(+o.noticePay||0));
+  const deduct=r2((+o.loanOutstanding||0)+(+o.noticeRecovery||0)+(+o.otherDues||0));
+  return {pendingSalary:pending,leaveEncashment:leaveEnc,gratuity:grat,earnings:earn,deductions:deduct,net:r2(earn-deduct),recoverable:earn<deduct}; }
+function leaveBalance(type,used,joinMonth){ const quota=+type.quota||0; const months=joinMonth?13-joinMonth:12;
+  const accrued=r2(quota*months/12); return {quota,accrued,used:+used||0,balance:r2(accrued-(+used||0))}; }
+function attendanceStatus(rec,shift){ if(rec.leave)return'LEAVE'; if(rec.holiday)return'HOLIDAY'; if(rec.weeklyOff)return'WEEKLY_OFF';
+  if(!rec.inTime)return'ABSENT'; const late=shift&&rec.inTime>shift.start; if(!rec.outTime)return late?'LATE_NO_OUT':'PRESENT_NO_OUT';
+  const mins=(t=>{const[a,b]=t.split(':').map(Number);return a*60+b;})(rec.outTime)-(t=>{const[a,b]=t.split(':').map(Number);return a*60+b;})(rec.inTime);
+  const ot=shift?Math.max(0,mins-(shift.hours*60)):0;
+  return {status:late?'LATE':'PRESENT',workedMinutes:mins,overtimeMinutes:ot}; }
+function salaryJv(rows){ // rows payroll results
+  const sum=k=>r2(rows.reduce((s,x)=>s+(+x[k]||0),0));
+  const gross=sum('gross'),net=sum('net');
+  const pfEe=r2(rows.reduce((s,x)=>s+x.pf.employee,0)),pfEr=r2(rows.reduce((s,x)=>s+x.pf.employer,0));
+  const esiEe=r2(rows.reduce((s,x)=>s+x.esi.employee,0)),esiEr=r2(rows.reduce((s,x)=>s+x.esi.employer,0));
+  const pt=sum('pt'),tds=sum('tds');
+  const lines=[{account:'Salary Expense',debit:r2(gross+pfEr+esiEr),credit:0},
+    {account:'Net Salary Payable',debit:0,credit:net},
+    {account:'PF Payable',debit:0,credit:r2(pfEe+pfEr)},
+    {account:'ESI Payable',debit:0,credit:r2(esiEe+esiEr)},
+    {account:'PT Payable',debit:0,credit:pt},{account:'TDS Payable',debit:0,credit:tds}];
+  const other=r2(gross-net-pfEe-esiEe-pt-tds);
+  if(other)lines.push({account:'Other Deductions Payable',debit:0,credit:other});
+  const td=r2(lines.reduce((s,x)=>s+x.debit,0)),tc=r2(lines.reduce((s,x)=>s+x.credit,0));
+  return {lines,totalDebit:td,totalCredit:tc,balanced:Math.abs(td-tc)<0.01}; }
+function hashStr(s){ let h1=0xdeadbeef,h2=0x41c6ce57; for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);
+  h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677);}
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+  h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return (h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0'); }
+function auditAppend(chain,entry){ const prev=chain.length?chain[chain.length-1].hash:'GENESIS';
+  const e=Object.assign({},entry,{prev}); e.hash=hashStr(prev+'|'+e.ts+'|'+e.actor+'|'+e.action+'|'+e.details); chain.push(e); return e; }
+function auditVerify(chain){ let prev='GENESIS'; for(const e of chain){ if(e.prev!==prev)return{ok:false,at:e.ts};
+  if(e.hash!==hashStr(prev+'|'+e.ts+'|'+e.actor+'|'+e.action+'|'+e.details))return{ok:false,at:e.ts}; prev=e.hash; } return{ok:true,count:chain.length}; }
+function parseCsv(text){ const rows=[];let row=[],cur='',q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){cur+='"';i++;} else q=false; } else cur+=c; }
+    else if(c==='"')q=true; else if(c===','){row.push(cur);cur='';}
+    else if(c==='\n'){row.push(cur);rows.push(row);row=[];cur='';}
+    else if(c!=='\r')cur+=c; }
+  if(cur||row.length){row.push(cur);rows.push(row);} return rows.filter(r=>r.some(x=>x.trim())); }
+function validateEmployees(rows,existingCodes){ const head=rows[0].map(h=>h.trim().toLowerCase());
+  const idx=n=>head.indexOf(n); const out=[],errors=[]; const seen=new Set(existingCodes||[]);
+  for(let i=1;i<rows.length;i++){ const r=rows[i],get=n=>idx(n)>=0?(r[idx(n)]||'').trim():'';
+    const e={code:get('code'),name:get('name'),department:get('department'),designation:get('designation'),
+      basic:+get('basic')||0,hra:+get('hra')||0,allowances:+get('allowances')||0,uan:get('uan'),account:get('account'),ifsc:get('ifsc')};
+    if(!e.code||!e.name){errors.push('Row '+(i+1)+': code and name required');continue;}
+    if(seen.has(e.code)){errors.push('Row '+(i+1)+': duplicate code '+e.code);continue;}
+    if(e.ifsc&&!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(e.ifsc)){errors.push('Row '+(i+1)+': invalid IFSC');continue;}
+    seen.add(e.code); out.push(e); }
+  return {employees:out,errors}; }
+function xorCrypt(text,password){ const key=hashStr(password||''); let out='';
+  for(let i=0;i<text.length;i++)out+=String.fromCharCode(text.charCodeAt(i)^key.charCodeAt(i%key.length));
+  return btoa(unescape(encodeURIComponent(out))); }
+function xorDecrypt(b64,password){ const key=hashStr(password||'');
+  const raw=decodeURIComponent(escape(atob(b64))); let out='';
+  for(let i=0;i<raw.length;i++)out+=String.fromCharCode(raw.charCodeAt(i)^key.charCodeAt(i%key.length)); return out; }
+
+function expenseSummary(rows){const by={};let total=0,approved=0,pending=0;
+ (rows||[]).forEach(r=>{const a=+r.amount||0;total+=a;by[r.category||'Other']=r2((by[r.category||'Other']||0)+a);
+  if(r.status==='Approved')approved+=a; if(r.status==='Pending')pending+=a;});
+ return{total:r2(total),approved:r2(approved),pending:r2(pending),byCategory:by};}
+function okrScore(objectives){const rows=objectives||[];if(!rows.length)return{score:0,count:0,rating:'No objectives'};
+ const w=rows.reduce((s,o)=>s+(+o.weight||1),0);
+ const score=r2(rows.reduce((s,o)=>s+Math.min(100,Math.max(0,+o.progress||0))*(+o.weight||1),0)/w);
+ return{score,count:rows.length,rating:score>=90?'Exceeds':score>=70?'Meets':score>=50?'Developing':'At risk'};}
+function payrollAnomalies(rows,prevRows){const prev={};(prevRows||[]).forEach(r=>prev[r.code]=r);const out=[];
+ (rows||[]).forEach(r=>{const p=prev[r.code];
+  if(r.net<0)out.push({code:r.code,type:'NEGATIVE_NET',detail:'Net pay negative: '+r.net});
+  if(r.gross>0&&r.deductions>r.gross*0.6)out.push({code:r.code,type:'HIGH_DEDUCTION',detail:'Deductions >60% of gross'});
+  if(!r.uan)out.push({code:r.code,type:'MISSING_UAN',detail:'UAN missing for PF ECR'});
+  if(!r.account||!r.ifsc)out.push({code:r.code,type:'MISSING_BANK',detail:'Bank account/IFSC missing'});
+  if(p&&p.net>0&&Math.abs(r.net-p.net)/p.net>0.3)out.push({code:r.code,type:'NET_SWING',detail:'Net changed >30% vs previous run'});
+  if(r.paidDays!=null&&r.daysInMonth&&r.paidDays>r.daysInMonth)out.push({code:r.code,type:'PAID_DAYS',detail:'Paid days exceed month days'});});
+ return out;}
+function slaStatus(ticket,nowIso){const created=new Date(ticket.createdAt||nowIso);const now=new Date(nowIso||new Date().toISOString());
+ const hrs={Critical:4,High:8,Medium:24,Low:72}[ticket.priority]||24;
+ const elapsed=r2((now-created)/36e5);const breached=ticket.status!=='Resolved'&&ticket.status!=='Closed'&&elapsed>hrs;
+ return{slaHours:hrs,elapsedHours:elapsed,breached,remainingHours:r2(hrs-elapsed)};}
+function assetBookValue(cost,purchaseDate,asOf,lifeYears){const years=Math.max(0,(new Date(asOf)-new Date(purchaseDate))/(365.25*864e5));
+ const dep=Math.min(+cost||0,(+cost||0)*years/(+lifeYears||5));return{ageYears:r2(years),depreciation:r2(dep),bookValue:r2((+cost||0)-dep)};}
+const api={expenseSummary,okrScore,payrollAnomalies,slaStatus,assetBookValue,r2,pfCeiling,pf,esi,ptMH,tdsAnnual,payroll,pfEcr,bankCsv,emi,gratuity,fnf,leaveBalance,attendanceStatus,salaryJv,hashStr,auditAppend,auditVerify,parseCsv,validateEmployees,xorCrypt,xorDecrypt};
+if(typeof module!=='undefined'&&module.exports)module.exports=api; g.UBOSCalc=api;
+})(typeof window!=='undefined'?window:globalThis);
+</script><script>'use strict';
+const C=window.UBOSCalc;
+const I18N={
+en:{dashboard:'Dashboard',approvals:'Approvals',myRequests:'My Requests',connect:'Connect',policies:'Company Policies',attendance:'Attendance',leave:'Leave',shifts:'Shift Management',employees:'Employees',deployments:'Deployments',interviews:'My Interviews',requisitions:'Job Requisitions',candidates:'Candidates',bands:'Compensation Bands',onboarding:'Onboarding',checkins:'New-joiner Check-ins',separations:'Separations',reports:'Reports',scheduled:'Scheduled Reports',admin:'Administration',notifications:'Notifications',payroll:'Payroll Run',payslips:'Payslips',add:'Add',save:'Save',delete:'Delete',approve:'Approve',reject:'Reject',search:'Search',logout:'Logout',login:'Login',createAdmin:'Create administrator password',password:'Password',username:'Username',name:'Name',status:'Status',actions:'Actions',export:'Export CSV',generate:'Generate',verify:'Verify',total:'Total',employeesKpi:'Employees',presentToday:'Present today',onLeave:'On leave',pendingApprovals:'Pending approvals',empty:'No records yet. Add the first one above.',demo:'Load labelled demo data',setup:'First setup: add departments, shifts, then employees.'},
+hi:{dashboard:'डैशबोर्ड',approvals:'अनुमोदन',myRequests:'मेरे अनुरोध',connect:'कनेक्ट',policies:'कंपनी नीतियाँ',attendance:'उपस्थिति',leave:'छुट्टी',shifts:'शिफ्ट प्रबंधन',employees:'कर्मचारी',deployments:'तैनाती',interviews:'मेरे साक्षात्कार',requisitions:'नौकरी माँग',candidates:'उम्मीदवार',bands:'वेतन बैंड',onboarding:'ज्वाइनिंग',checkins:'नए कर्मचारी चेक-इन',separations:'विदाई',reports:'रिपोर्ट',scheduled:'निर्धारित रिपोर्ट',admin:'प्रशासन',notifications:'सूचनाएँ',payroll:'वेतन रन',payslips:'वेतन पर्ची',add:'जोड़ें',save:'सहेजें',delete:'हटाएँ',approve:'मंज़ूर',reject:'अस्वीकार',search:'खोजें',logout:'लॉगआउट',login:'लॉगिन',createAdmin:'प्रशासक पासवर्ड बनाएँ',password:'पासवर्ड',username:'उपयोगकर्ता नाम',name:'नाम',status:'स्थिति',actions:'कार्य',export:'CSV निर्यात',generate:'बनाएँ',verify:'जाँचें',total:'कुल',employeesKpi:'कर्मचारी',presentToday:'आज उपस्थित',onLeave:'छुट्टी पर',pendingApprovals:'लंबित अनुमोदन',empty:'अभी कोई रिकॉर्ड नहीं। ऊपर पहला जोड़ें।',demo:'लेबल वाला डेमो डेटा लोड करें',setup:'पहला सेटअप: विभाग, शिफ्ट, फिर कर्मचारी जोड़ें।'},
+mr:{dashboard:'डॅशबोर्ड',approvals:'मंजुरी',myRequests:'माझ्या विनंत्या',connect:'कनेक्ट',policies:'कंपनी धोरणे',attendance:'हजेरी',leave:'रजा',shifts:'शिफ्ट व्यवस्थापन',employees:'कर्मचारी',deployments:'तैनाती',interviews:'माझ्या मुलाखती',requisitions:'नोकरी मागणी',candidates:'उमेदवार',bands:'पगार बँड',onboarding:'जॉइनिंग',checkins:'नवीन कर्मचारी चेक-इन',separations:'निरोप',reports:'अहवाल',scheduled:'नियोजित अहवाल',admin:'प्रशासन',notifications:'सूचना',payroll:'पगार रन',payslips:'पगार पावती',add:'जोडा',save:'जतन करा',delete:'काढा',approve:'मंजूर',reject:'नाकारा',search:'शोधा',logout:'लॉगआउट',login:'लॉगिन',createAdmin:'प्रशासक पासवर्ड तयार करा',password:'पासवर्ड',username:'वापरकर्ता नाव',name:'नाव',status:'स्थिती',actions:'कृती',export:'CSV निर्यात',generate:'तयार करा',verify:'तपासा',total:'एकूण',employeesKpi:'कर्मचारी',presentToday:'आज उपस्थित',onLeave:'रजेवर',pendingApprovals:'प्रलंबित मंजुरी',empty:'अद्याप नोंदी नाहीत. वर पहिली जोडा.',demo:'लेबल असलेला डेमो डेटा लोड करा',setup:'पहिले सेटअप: विभाग, शिफ्ट, मग कर्मचारी जोडा.'}};
+let lang=localStorage.getItem('ubos-lang')||'en';
+const t=k=>(I18N[lang]&&I18N[lang][k])||I18N.en[k]||k;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>new Date().toISOString().slice(0,10);
+function seed(){return{users:[],employees:[],departments:[{id:uid(),name:'HR'},{id:uid(),name:'Operations'},{id:uid(),name:'Finance'}],
+branches:[{id:uid(),name:'Head Office'}],shifts:[{id:uid(),name:'General',start:'09:00',end:'18:00',hours:8,weeklyOff:'Sunday'}],
+leaveTypes:[{id:uid(),name:'Earned Leave',quota:24,carryForward:true},{id:uid(),name:'Casual Leave',quota:12,carryForward:false},{id:uid(),name:'Sick Leave',quota:12,carryForward:false}],
+holidays:[],leaves:[],attendance:[],requests:[],approvals:[],notifications:[],policies:[],posts:[],
+candidates:[],requisitions:[],interviews:[],bands:[],onboarding:[],checkins:[],separations:[],deployments:[],
+courses:[],assessments:[],sessions:[],ojt:[],external:[],learningPaths:[],
+payrollRuns:[],loans:[],fnf:[],edCodes:[],costCentres:[],variablePayouts:[],flexible:[],openingBalances:[],
+bonus:[],cafe:[],superannuation:[],customFields:[],scheduledReports:[],audit:[],company:{name:'My Company',currency:'INR',fyStart:'April'},
+roles:{Admin:['*'],HR:['dashboard','approvals','myRequests','connect','policies','attendance','leave','shifts','employees','deployments','interviews','requisitions','candidates','bands','onboarding','checkins','separations','reports','scheduled','notifications','payroll','payslips','statutory','bank','fnf','loans','learning','courses','assessments','sessions','ojt','external','workbench','authoring','ldadmin','importexport','audit'],
+Manager:['dashboard','approvals','myRequests','connect','policies','attendance','leave','shifts','employees','interviews','reports','notifications','payslips','learning','teamLearning'],
+Employee:['dashboard','myRequests','connect','policies','attendance','leave','notifications','payslips','learning','explore','myAssessments']}};}
+let DB;try{DB=JSON.parse(localStorage.getItem('ubos-portal-v2'))||seed();}catch(e){DB=seed();}
+if(!DB.roles)DB=Object.assign(seed(),DB);
+let session=null;try{session=JSON.parse(sessionStorage.getItem('ubos-session'));}catch(e){}
+let screen='dashboard',workspace='HRMS',tab='';
+function save(){localStorage.setItem('ubos-portal-v2',JSON.stringify(DB));}
+function audit(action,details){C.auditAppend(DB.audit,{ts:new Date().toISOString(),actor:session?session.username:'system',action,details});save();}
+function notify(title,msg){DB.notifications.unshift({id:uid(),title,msg,ts:new Date().toISOString(),read:false});save();}
+function can(s){if(!session)return false;const r=DB.roles[session.role]||[];return r.includes('*')||r.includes(s);}
+function hashPw(pw){return C.hashStr('ubos|'+pw);}
+const $=id=>document.getElementById(id);
+function val(id){const e=$(id);return e?e.value.trim():'';}
+function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download=name;a.click();}
+
+// Screen registry: [id,labelKey/group,collection,fields,columns]
+const MENUS=[
+['HRMS','HRMS',[['dashboard','dashboard'],['approvals','approvals'],['myRequests','myRequests'],['connect','connect'],['policies','policies']]],
+['HRMS','TIME & ATTENDANCE',[['attendance','attendance'],['leave','leave'],['shifts','shifts']]],
+['HRMS','PEOPLE',[['employees','employees'],['deployments','deployments']]],
+['HRMS','HIRING',[['interviews','interviews'],['requisitions','requisitions'],['candidates','candidates'],['bands','bands']]],
+['HRMS','JOINING & EXIT',[['onboarding','onboarding'],['checkins','checkins'],['separations','separations']]],
+['HRMS','PAYROLL (UBOS)',[['payroll','payroll'],['payslips','payslips'],['edCodes','E/D Codes & Cost Centres'],['variable','Variable Payout'],['flexible','Flexible Payments'],['opening','Opening Balances'],['bonus','Bonus'],['cafe','Cafe Management']]],
+['HRMS','STATUTORY (UBOS)',[['statutory','PF / ESI / PT / TDS'],['superannuation','Superannuation'],['jv','Salary JV']]],
+['HRMS','FINANCE (UBOS)',[['bank','Bank Salary Upload'],['loans','Loans'],['fnf','Full & Final']]],
+['HRMS','INSIGHTS',[['reports','reports'],['scheduled','scheduled']]],
+['HRMS','SETUP',[['admin','admin'],['companyParams','Company Parameters'],['customFields','Custom Fields'],['importexport','Import / Export'],['audit','Audit Chain'],['backup','Backup & Restore'],['sync','Sync'],['notifications','notifications']]],
+['Learning','MY LEARNING',[['learning','My Learning'],['explore','Explore Courses'],['myAssessments','My Assessments'],['ojt','On-the-Job Training'],['teamLearning',"My Team's Learning"]]],
+['Learning','MANAGE LEARNING',[['workbench','L&D Workbench'],['authoring','Course Authoring'],['assessments','Assessments'],['sessions','Training Sessions'],['external','External Workforce'],['approvals','approvals']]],
+['Learning','INSIGHTS',[['reports','reports'],['scheduled','scheduled']]],
+['Learning','SETUP',[['ldadmin','L&D Administration']]]];
+const GENERIC={
+policies:['policies',['title','category','description'],['title','category','description']],
+shifts:['shifts',['name','start','end','hours','weeklyOff'],['name','start','end','hours','weeklyOff']],
+deployments:['deployments',['employee','fromCompany','toCompany','fromDate','status'],['employee','fromCompany','toCompany','fromDate','status']],
+interviews:['interviews',['candidate','position','round','date','mode','status'],['candidate','position','round','date','mode','status']],
+requisitions:['requisitions',['title','department','openings','hired','status'],['title','department','openings','hired','status']],
+candidates:['candidates',['name','position','source','stage','rating'],['name','position','source','stage','rating']],
+bands:['bands',['level','role','minSalary','maxSalary'],['level','role','minSalary','maxSalary']],
+onboarding:['onboarding',['name','position','department','joiningDate','documents','status'],['name','position','department','joiningDate','documents','status']],
+checkins:['checkins',['joiner','owner','milestone','dueDate','status'],['joiner','owner','milestone','dueDate','status']],
+separations:['separations',['employee','department','resignationDate','lastWorkingDay','clearance','status'],['employee','department','resignationDate','lastWorkingDay','clearance','status']],
+scheduled:['scheduledReports',['report','frequency','recipients','format','nextRun'],['report','frequency','recipients','format','nextRun']],
+edCodes:['edCodes',['code','name','type','glAccount'],['code','name','type','glAccount']],
+variable:['variablePayouts',['employee','target','percent','status'],['employee','target','percent','status']],
+flexible:['flexible',['employee','component','amount','status'],['employee','component','amount','status']],
+opening:['openingBalances',['employee','fy','earnings','deductions','tds','status'],['employee','fy','earnings','deductions','tds','status']],
+bonus:['bonus',['employee','basis','amount','status'],['employee','basis','amount','status']],
+cafe:['cafe',['employee','date','amount','status'],['employee','date','amount','status']],
+superannuation:['superannuation',['employee','scheme','employerPercent','balance','status'],['employee','scheme','employerPercent','balance','status']],
+customFields:['customFields',['entity','label','type','required'],['entity','label','type','required']],
+courses:['courses',['title','category','level','language','duration','status'],['title','category','level','language','duration','status']],
+assessments:['assessments',['title','topic','questions','duration','passMark','status'],['title','topic','questions','duration','passMark','status']],
+sessions:['sessions',['title','trainer','date','venue','capacity','status'],['title','trainer','date','venue','capacity','status']],
+ojt:['ojt',['trainee','skill','trainer','targetDate','progress','status'],['trainee','skill','trainer','targetDate','progress','status']],
+external:['external',['name','organization','location','coursesAssigned','completion','status'],['name','organization','location','coursesAssigned','completion','status']]};
+function table(cols,rows,actions){if(!rows.length)return '<p class="muted">'+t('empty')+'</p>';
+ return '<table><tr>'+cols.map(c=>'<th>'+esc(c)+'</th>').join('')+(actions?'<th>'+t('actions')+'</th>':'')+'</tr>'+
+ rows.map(r=>'<tr>'+cols.map(c=>'<td>'+esc(r[c])+'</td>').join('')+(actions?'<td>'+actions(r)+'</td>':'')+'</tr>').join('')+'</table>';}
+function genericScreen(id){const[coll,fields,cols]=GENERIC[id];const rows=DB[coll]||[];
+ let extra='';
+ if(id==='variable')extra='<p class="muted">Payable = target × percent / 100, computed on save.</p>';
+ return '<div class="card"><h3>'+t('add')+'</h3>'+fields.map(f=>'<input id="f_'+f+'" placeholder="'+f+'">').join('')+
+ '<button onclick="addGeneric(\''+id+'\')">'+t('add')+'</button> <button class="sec" onclick="exportColl(\''+coll+'\')">'+t('export')+'</button>'+extra+'</div>'+
+ '<div class="card">'+table(cols.concat(id==='variable'?['payable']:[]),rows,r=>'<button class="danger" onclick="delGeneric(\''+id+'\',\''+r.id+'\')">'+t('delete')+'</button>')+'</div>';}
+window.addGeneric=id=>{const[coll,fields]=GENERIC[id];const o={id:uid(),status:'Active'};
+ fields.forEach(f=>o[f]=val('f_'+f));if(o.status==='')o.status='Active';
+ if(id==='variable')o.payable=C.r2((+o.target||0)*(+o.percent||0)/100);
+ DB[coll].push(o);audit('CREATE',id+' '+JSON.stringify(o).slice(0,120));render();};
+window.delGeneric=(id,rid)=>{const coll=GENERIC[id][0];DB[coll]=DB[coll].filter(x=>x.id!==rid);audit('DELETE',id+' '+rid);render();};
+window.exportColl=coll=>{const rows=DB[coll]||[];if(!rows.length)return alert('No data');
+ const cols=Object.keys(rows[0]);download(coll+'.csv',cols.join(',')+'\n'+rows.map(r=>cols.map(c=>'"'+String(r[c]==null?'':r[c]).replace(/"/g,'""')+'"').join(',')).join('\n'));};
+
+function empName(id){const e=DB.employees.find(x=>x.id===id);return e?e.name+' ('+e.code+')':id;}
+function empOptions(sel){return DB.employees.map(e=>'<option value="'+e.id+'"'+(e.id===sel?' selected':'')+'>'+esc(e.name)+' ('+esc(e.code)+')</option>').join('');}
+function dashboard(){const td=today();
+ const present=DB.attendance.filter(a=>a.date===td&&a.status&&a.status.startsWith('PRESENT')).length;
+ const onLeave=DB.leaves.filter(l=>l.status==='Approved'&&l.from<=td&&l.to>=td).length;
+ const pending=DB.requests.filter(r=>r.status==='Pending').length+DB.leaves.filter(l=>l.status==='Pending').length;
+ const dept={};DB.employees.forEach(e=>dept[e.department]=(dept[e.department]||0)+1);
+ const max=Math.max(1,...Object.values(dept));
+ const last7=[...Array(7)].map((_,i)=>{const d=new Date(Date.now()-(6-i)*864e5).toISOString().slice(0,10);
+   return{d,n:DB.attendance.filter(a=>a.date===d&&a.status&&a.status.startsWith('PRESENT')).length};});
+ const mx=Math.max(1,...last7.map(x=>x.n));
+ return '<div class="tabs"><button class="on">Company</button><button onclick="go(\'leave\')">Team</button><button onclick="go(\'myRequests\')">Me</button></div>'+
+ '<div class="grid">'+[[t('employeesKpi'),DB.employees.length],[t('presentToday'),present],[t('onLeave'),onLeave],[t('pendingApprovals'),pending]]
+ .map(x=>'<div class="card"><div class="lbl">'+x[0]+'</div><div class="kpi">'+x[1]+'</div></div>').join('')+'</div>'+
+ (DB.employees.length?'':'<div class="card"><p>'+t('setup')+'</p><button onclick="loadDemo()">'+t('demo')+'</button></div>')+
+ '<div class="card"><h3>Attendance last 7 days</h3>'+last7.map(x=>'<div>'+x.d+' <div class="bar" style="width:'+(x.n/mx*100)+'%"></div>'+x.n+'</div>').join('')+'</div>'+
+ '<div class="card"><h3>Department distribution</h3>'+(Object.keys(dept).length?Object.entries(dept).map(([k,v])=>'<div>'+esc(k)+' <div class="bar" style="width:'+(v/max*100)+'%"></div>'+v+'</div>').join(''):'<p class="muted">'+t('empty')+'</p>')+'</div>'+
+ '<div class="card"><h3>Announcements</h3>'+(DB.posts.length?DB.posts.slice(0,5).map(p=>'<p><b>'+esc(p.title)+'</b> — '+esc(p.body)+'</p>').join(''):'<p class="muted">'+t('empty')+'</p>')+'</div>'+
+ '<div class="card"><h3>Holidays</h3>'+(DB.holidays.length?table(['date','name'],DB.holidays):'<p class="muted">'+t('empty')+'</p>')+'</div>';}
+window.loadDemo=()=>{const demo=[['DEMO-1','Demo Employee One','Operations','Executive',30000,12000,8000],['DEMO-2','Demo Employee Two','HR','Manager',60000,24000,16000]];
+ demo.forEach(d=>{if(!DB.employees.find(e=>e.code===d[0]))DB.employees.push({id:uid(),code:d[0],name:d[1],department:d[2],designation:d[3],basic:d[4],hra:d[5],allowances:d[6],gender:'M',status:'Active',demo:true});});
+ audit('DEMO','labelled demo employees loaded');render();};
+function employeesScreen(){return '<div class="card"><h3>'+t('add')+' employee</h3>'+
+ ['code','name','department','designation','basic','hra','allowances','uan','account','ifsc','joiningDate'].map(f=>'<input id="e_'+f+'" placeholder="'+f+'">').join('')+
+ '<select id="e_gender"><option>M</option><option>F</option></select><button onclick="addEmployee()">'+t('add')+'</button>'+
+ ' <button class="sec" onclick="exportColl(\'employees\')">'+t('export')+'</button></div>'+
+ '<div class="card">'+table(['code','name','department','designation','basic','status'],DB.employees,
+ r=>'<button class="danger" onclick="delEmp(\''+r.id+'\')">'+t('delete')+'</button>')+'</div>';}
+window.addEmployee=()=>{const o={id:uid(),status:'Active'};['code','name','department','designation','uan','account','ifsc','joiningDate','gender'].forEach(f=>o[f]=val('e_'+f));
+ ['basic','hra','allowances'].forEach(f=>o[f]=+val('e_'+f)||0);
+ if(!o.code||!o.name)return alert('code and name required');
+ if(DB.employees.find(e=>e.code===o.code))return alert('duplicate code');
+ DB.employees.push(o);audit('CREATE','employee '+o.code);notify('Employee added',o.name);render();};
+window.delEmp=id=>{DB.employees=DB.employees.filter(e=>e.id!==id);audit('DELETE','employee '+id);render();};
+function leaveScreen(){const balances=DB.leaveTypes.map(lt=>{const used=DB.leaves.filter(l=>l.type===lt.name&&l.status==='Approved').reduce((s,l)=>s+(+l.days||0),0);
+  const b=C.leaveBalance(lt,used);return{type:lt.name,quota:b.quota,accrued:b.accrued,used:b.used,balance:b.balance};});
+ return '<div class="card"><h3>Apply leave</h3><select id="l_emp">'+empOptions()+'</select>'+
+ '<select id="l_type">'+DB.leaveTypes.map(x=>'<option>'+esc(x.name)+'</option>').join('')+'</select>'+
+ '<input id="l_from" type="date"><input id="l_to" type="date"><input id="l_reason" placeholder="reason">'+
+ '<button onclick="applyLeave()">Apply</button></div>'+
+ '<div class="card"><h3>Balances (all employees, approved deducted)</h3>'+table(['type','quota','accrued','used','balance'],balances)+'</div>'+
+ '<div class="card"><h3>Holiday calendar</h3><input id="h_date" type="date"><input id="h_name" placeholder="holiday name"><button onclick="addHoliday()">'+t('add')+'</button>'+
+ table(['date','name'],DB.holidays)+'</div>'+
+ '<div class="card"><h3>Leave policies</h3>'+table(['name','quota','carryForward'],DB.leaveTypes)+'</div>'+
+ '<div class="card"><h3>All leaves</h3>'+table(['employee','type','from','to','days','status'],DB.leaves.map(l=>Object.assign({},l,{employee:empName(l.employeeId)})),
+ )+'</div>';}
+window.applyLeave=()=>{const from=val('l_from'),to=val('l_to');if(!from||!to||to<from)return alert('valid dates required');
+ const days=Math.round((new Date(to)-new Date(from))/864e5)+1;
+ const l={id:uid(),employeeId:val('l_emp'),type:val('l_type'),from,to,days,reason:val('l_reason'),status:'Pending'};
+ DB.leaves.push(l);DB.requests.push({id:uid(),type:'Leave',refId:l.id,employeeId:l.employeeId,details:l.type+' '+from+' to '+to+' ('+days+'d)',status:'Pending',appliedOn:today()});
+ audit('CREATE','leave '+l.id);notify('Leave request',empName(l.employeeId)+' '+l.type);render();};
+window.addHoliday=()=>{DB.holidays.push({id:uid(),date:val('h_date'),name:val('h_name')});audit('CREATE','holiday');render();};
+function attendanceScreen(){return '<div class="card"><h3>Mark attendance</h3><select id="a_emp">'+empOptions()+'</select>'+
+ '<input id="a_date" type="date" value="'+today()+'"><input id="a_in" type="time" value="09:00"><input id="a_out" type="time" value="18:00">'+
+ '<button onclick="markAtt()">Save</button></div>'+
+ '<div class="card">'+table(['employee','date','inTime','outTime','status','workedMinutes','overtimeMinutes'],
+ DB.attendance.map(a=>Object.assign({},a,{employee:empName(a.employeeId)})))+'</div>';}
+window.markAtt=()=>{const date=val('a_date'),empId=val('a_emp');
+ const onLeave=DB.leaves.find(l=>l.employeeId===empId&&l.status==='Approved'&&l.from<=date&&l.to>=date);
+ const holiday=DB.holidays.find(h=>h.date===date);
+ const shift=DB.shifts[0]||{start:'09:00',hours:8};
+ const res=C.attendanceStatus({inTime:val('a_in'),outTime:val('a_out'),leave:!!onLeave,holiday:!!holiday},shift);
+ const rec={id:uid(),employeeId:empId,date,inTime:val('a_in'),outTime:val('a_out'),
+   status:typeof res==='string'?res:res.status,workedMinutes:res.workedMinutes||0,overtimeMinutes:res.overtimeMinutes||0};
+ DB.attendance=DB.attendance.filter(a=>!(a.employeeId===empId&&a.date===date));DB.attendance.push(rec);
+ audit('CREATE','attendance '+empId+' '+date+' '+rec.status);render();};
+function requestsScreen(){const mine=session.role==='Employee'?DB.requests.filter(r=>r.employeeId===session.employeeId):DB.requests;
+ return '<div class="card"><h3>New request</h3><select id="r_type"><option>Attendance Correction</option><option>OD/WFH</option><option>Comp-Off</option><option>Shift Swap</option></select>'+
+ '<select id="r_emp">'+empOptions(session.employeeId)+'</select><input id="r_details" placeholder="details" style="min-width:260px">'+
+ '<button onclick="addRequest()">Submit</button></div><div class="card">'+
+ table(['type','employee','details','appliedOn','status'],mine.map(r=>Object.assign({},r,{employee:empName(r.employeeId)})))+'</div>';}
+window.addRequest=()=>{const r={id:uid(),type:val('r_type'),employeeId:val('r_emp'),details:val('r_details'),status:'Pending',appliedOn:today()};
+ DB.requests.push(r);audit('CREATE','request '+r.type);notify('New request',r.type);render();};
+function approvalsScreen(){const pend=DB.requests.filter(r=>r.status==='Pending');
+ return '<div class="card"><h3>'+t('pendingApprovals')+' ('+pend.length+')</h3>'+
+ table(['type','employee','details','appliedOn','status'],pend.map(r=>Object.assign({},r,{employee:empName(r.employeeId)})),
+ r=>'<button onclick="decide(\''+r.id+'\',\'Approved\')">'+t('approve')+'</button><button class="danger" onclick="decide(\''+r.id+'\',\'Rejected\')">'+t('reject')+'</button>')+'</div>'+
+ '<div class="card"><h3>History</h3>'+table(['type','employee','details','status','decidedBy'],
+ DB.requests.filter(r=>r.status!=='Pending').map(r=>Object.assign({},r,{employee:empName(r.employeeId)})))+'</div>';}
+window.decide=(id,decision)=>{const r=DB.requests.find(x=>x.id===id);if(!r)return;
+ r.status=decision;r.decidedBy=session.username;
+ if(r.type==='Leave'&&r.refId){const l=DB.leaves.find(x=>x.id===r.refId);if(l)l.status=decision;}
+ audit(decision.toUpperCase(),'request '+id);notify('Request '+decision,r.type+' '+r.details);render();};
+function connectScreen(){return '<div class="card"><h3>Create post / announcement</h3><input id="p_title" placeholder="title">'+
+ '<input id="p_cat" placeholder="category"><br><textarea id="p_body" rows="3" cols="60" placeholder="body"></textarea><br>'+
+ '<button onclick="addPost()">Publish</button></div>'+
+ DB.posts.map(p=>'<div class="card"><b>'+esc(p.title)+'</b> <span class="muted">'+esc(p.category)+' · '+esc(p.ts)+'</span><p>'+esc(p.body)+'</p>'+
+ '<button class="sec" onclick="ackPost(\''+p.id+'\')">Acknowledge ('+(p.acks?p.acks.length:0)+')</button></div>').join('');}
+window.addPost=()=>{DB.posts.unshift({id:uid(),title:val('p_title'),category:val('p_cat'),body:val('p_body'),ts:today(),acks:[]});
+ audit('CREATE','post');notify('Announcement',val('p_title'));render();};
+window.ackPost=id=>{const p=DB.posts.find(x=>x.id===id);p.acks=p.acks||[];if(!p.acks.includes(session.username))p.acks.push(session.username);save();render();};
+function notificationsScreen(){return '<div class="card"><button onclick="markRead()">Mark all as read</button>'+
+ (DB.notifications.length?DB.notifications.map(n=>'<p>'+(n.read?'':'<b>•</b> ')+'<b>'+esc(n.title)+'</b> '+esc(n.msg)+' <span class="muted">'+esc(n.ts)+'</span></p>').join(''):'<p class="muted">'+t('empty')+'</p>')+'</div>';}
+window.markRead=()=>{DB.notifications.forEach(n=>n.read=true);save();render();};
+
+function monthPaidDays(empId,month){const att=DB.attendance.filter(a=>a.employeeId===empId&&a.date.startsWith(month));
+ if(!att.length)return null;return att.filter(a=>['PRESENT','LATE','LEAVE','HOLIDAY','WEEKLY_OFF'].includes(a.status)).length;}
+function computeRun(month){const[y,m]=month.split('-').map(Number);const dim=new Date(y,m,0).getDate();
+ return DB.employees.filter(e=>e.status==='Active').map(e=>{
+  const paid=monthPaidDays(e.id,month);
+  const loan=DB.loans.filter(l=>l.employeeId===e.id&&l.status==='Active').reduce((s,l)=>s+(+l.emi||0),0);
+  const variable=DB.variablePayouts.filter(v=>v.employee===e.code||v.employee===e.name).reduce((s,v)=>s+(+v.payable||0),0);
+  const flex=DB.flexible.filter(v=>v.employee===e.code||v.employee===e.name).reduce((s,v)=>s+(+v.amount||0),0);
+  const cafe=DB.cafe.filter(v=>v.employee===e.code||v.employee===e.name).reduce((s,v)=>s+(+v.amount||0),0);
+  const r=C.payroll(e,{daysInMonth:dim,paidDays:paid==null?dim:paid,month:m,date:month+'-01',loanRecovery:loan,variable,flexible:flex,otherDeductions:cafe});
+  return Object.assign({employeeId:e.id,code:e.code,name:e.name,uan:e.uan,account:e.account,ifsc:e.ifsc},r);});}
+function payrollScreen(){const month=tab||today().slice(0,7);const run=DB.payrollRuns.find(r=>r.month===month);
+ const rows=run?run.rows:computeRun(month);
+ const tot=k=>C.r2(rows.reduce((s,x)=>s+(+x[k]||0),0));
+ return '<div class="card"><label>Month <input id="pay_month" type="month" value="'+month+'" onchange="tab=this.value;render()"></label>'+
+ ' Status: <b>'+(run?run.status:'Not created')+'</b>'+(run?' maker '+esc(run.maker)+(run.checker?' checker '+esc(run.checker):''):'')+'<br>'+
+ '<button onclick="createRun()" '+(run?'disabled':'')+'>Create run (maker)</button>'+
+ '<button onclick="approveRun()" '+(!run||run.status!=='Draft'?'disabled':'')+'>Approve (checker ≠ maker)</button>'+
+ '<button onclick="finalizeRun()" '+(!run||run.status!=='Approved'?'disabled':'')+'>Finalize & lock</button></div>'+
+ '<div class="card">'+table(['code','name','paidDays','gross','net','deductions'],rows)+
+ '<p><b>'+t('total')+' gross ₹'+tot('gross')+' · deductions ₹'+tot('deductions')+' · net ₹'+tot('net')+'</b></p></div>';}
+window.createRun=()=>{const month=val('pay_month');DB.payrollRuns.push({id:uid(),month,status:'Draft',maker:session.username,rows:computeRun(month)});
+ audit('CREATE','payroll run '+month);render();};
+window.approveRun=()=>{const run=DB.payrollRuns.find(r=>r.month===val('pay_month'));if(!run)return;
+ if(run.maker===session.username)return alert('Maker-checker: approver must differ from maker. Create another user in Administration and login as them.');
+ run.status='Approved';run.checker=session.username;audit('APPROVE','payroll '+run.month);render();};
+window.finalizeRun=()=>{const run=DB.payrollRuns.find(r=>r.month===val('pay_month'));if(!run||run.status!=='Approved')return;
+ run.status='Finalized';audit('FINALIZE','payroll '+run.month);notify('Payroll finalized',run.month);render();};
+function latestRows(){const run=DB.payrollRuns[DB.payrollRuns.length-1];return run?run.rows:computeRun(today().slice(0,7));}
+function payslipsScreen(){const rows=latestRows();
+ return '<div class="card"><select id="ps_emp">'+rows.map(r=>'<option value="'+r.employeeId+'">'+esc(r.name)+'</option>').join('')+'</select>'+
+ '<button onclick="showPayslip()">'+t('generate')+'</button><div id="ps_out"></div></div>';}
+window.showPayslip=()=>{const r=latestRows().find(x=>x.employeeId===val('ps_emp'));if(!r)return;
+ $('ps_out').innerHTML='<h3>Payslip — '+esc(r.name)+' ('+esc(r.code)+')</h3><table>'+
+ [['Basic',r.basic],['HRA',r.hra],['Allowances',r.allowances],['Overtime',r.overtime],['Bonus',r.bonus],['Variable',r.variable],['Gross',r.gross],
+ ['PF (employee)',-r.pf.employee],['ESI (employee)',-r.esi.employee],['Professional Tax',-r.pt],['TDS (estimate)',-r.tds],['Loan recovery',-r.loanRecovery],['Net Pay',r.net]]
+ .map(x=>'<tr><td>'+x[0]+'</td><td>₹'+x[1]+'</td></tr>').join('')+'</table>'+
+ '<button onclick="window.print()">Print / PDF</button>';};
+function statutoryScreen(){const rows=latestRows();
+ const pfTot=C.r2(rows.reduce((s,x)=>s+x.pf.employee+x.pf.employer,0));
+ const esiTot=C.r2(rows.reduce((s,x)=>s+x.esi.employee+x.esi.employer,0));
+ const ptTot=C.r2(rows.reduce((s,x)=>s+x.pt,0)),tdsTot=C.r2(rows.reduce((s,x)=>s+x.tds,0));
+ return '<div class="grid">'+[['PF payable (EE+ER)',pfTot],['ESI payable (EE+ER)',esiTot],['PT payable',ptTot],['TDS estimate',tdsTot]]
+ .map(x=>'<div class="card"><div class="lbl">'+x[0]+'</div><div class="kpi">₹'+x[1]+'</div></div>').join('')+'</div>'+
+ '<div class="card"><h3>PF ECR</h3><button onclick="dlEcr()">Download ECR text</button>'+
+ '<p class="muted">Employees without UAN are excluded and listed below.</p>'+
+ '<p>Missing UAN: '+esc(rows.filter(r=>!r.uan).map(r=>r.code).join(', ')||'none')+'</p>'+
+ '<h3>ESI / PT / TDS summary</h3>'+table(['code','name','gross','pt','tds'],rows)+'</div>';}
+window.dlEcr=()=>{const rows=latestRows().map(r=>({uan:r.uan,name:r.name,gross:r.gross,pfWage:r.pf.base,pfEe:r.pf.employee,pfEr:r.pf.employer,eps:r.pf.eps}));
+ download('pf-ecr.txt',C.pfEcr(rows));audit('EXPORT','PF ECR');};
+function bankScreen(){const rows=latestRows();const banks=['Bank of Maharashtra','Citibank','HDFC','HSBC','ICICI','IDBI','SBI','UCO','UTI','Generic NEFT/RTGS'];
+ return '<div class="card"><select id="bank_name">'+banks.map(b=>'<option>'+b+'</option>').join('')+'</select>'+
+ '<button onclick="dlBank()">Generate salary CSV</button><p class="muted">Bank templates are generic shells until bank spec is verified (same honesty rule as UBOS app). Control total included.</p>'+
+ table(['code','name','account','ifsc','net'],rows)+'</div>';}
+window.dlBank=()=>{const rows=latestRows().filter(r=>r.account&&r.ifsc).map(r=>({account:r.account,ifsc:r.ifsc,name:r.name,amount:r.net,ref:'SALARY'}));
+ if(!rows.length)return alert('No employees with account+IFSC');
+ download('bank-salary.csv',C.bankCsv(rows));audit('EXPORT','bank salary '+val('bank_name'));};
+function jvScreen(){const jv=C.salaryJv(latestRows());
+ return '<div class="card"><h3>Salary JV</h3>'+table(['account','debit','credit'],jv.lines)+
+ '<p>Total debit ₹'+jv.totalDebit+' · credit ₹'+jv.totalCredit+' · <b class="'+(jv.balanced?'ok':'bad')+'">'+(jv.balanced?'Balanced':'NOT balanced')+'</b></p>'+
+ '<button onclick="exportColl(\'payrollRuns\')">Export runs</button></div>';}
+function loansScreen(){return '<div class="card"><h3>New loan</h3><select id="ln_emp">'+empOptions()+'</select>'+
+ '<input id="ln_principal" placeholder="principal"><input id="ln_rate" placeholder="annual %"><input id="ln_months" placeholder="months">'+
+ '<button onclick="addLoan()">'+t('add')+'</button></div>'+
+ '<div class="card">'+table(['employee','principal','rate','months','emi','totalInterest','status'],
+ DB.loans.map(l=>Object.assign({},l,{employee:empName(l.employeeId)})),
+ r=>'<button class="sec" onclick="showEmi(\''+r.id+'\')">Schedule</button>')+'<div id="emi_out"></div></div>';}
+window.addLoan=()=>{const s=C.emi(+val('ln_principal'),+val('ln_rate'),+val('ln_months'));
+ DB.loans.push({id:uid(),employeeId:val('ln_emp'),principal:+val('ln_principal'),rate:+val('ln_rate'),months:+val('ln_months'),
+ emi:s.emi,totalInterest:s.totalInterest,status:'Active'});audit('CREATE','loan');render();};
+window.showEmi=id=>{const l=DB.loans.find(x=>x.id===id);const s=C.emi(l.principal,l.rate,l.months);
+ $('emi_out').innerHTML='<h3>EMI schedule ₹'+s.emi+'/month</h3>'+table(['month','payment','principal','interest','balance'],s.schedule);};
+function fnfScreen(){return '<div class="card"><h3>Full & Final calculator</h3><select id="fn_emp">'+empOptions()+'</select>'+
+ ['pendingDays','leaveDays','yearsOfService','bonus','noticePay','noticeRecovery','otherDues'].map(f=>'<input id="fn_'+f+'" placeholder="'+f+'">').join('')+
+ '<button onclick="calcFnf()">Calculate</button><div id="fn_out"></div>'+
+ '<p class="muted">Gratuity: 15/26 × basic × years (5+ years), cap ₹20,00,000 — illustrative until HR attestation, same as UBOS app.</p></div>'+
+ '<div class="card">'+table(['employee','net','status'],DB.fnf.map(x=>Object.assign({},x,{employee:empName(x.employeeId)})))+'</div>';}
+window.calcFnf=()=>{const e=DB.employees.find(x=>x.id===val('fn_emp'));if(!e)return alert('Add an employee first');
+ const loan=DB.loans.filter(l=>l.employeeId===e.id&&l.status==='Active').reduce((s,l)=>s+(+l.principal||0),0);
+ const o={monthlyGross:(+e.basic||0)+(+e.hra||0)+(+e.allowances||0),basic:e.basic,daysInMonth:30,loanOutstanding:loan};
+ ['pendingDays','leaveDays','yearsOfService','bonus','noticePay','noticeRecovery','otherDues'].forEach(f=>o[f]=+val('fn_'+f)||0);
+ const r=C.fnf(o);DB.fnf.push({id:uid(),employeeId:e.id,net:r.net,status:r.recoverable?'Recoverable':'Payable'});
+ audit('CREATE','FnF '+e.code+' net '+r.net);
+ $('fn_out').innerHTML='<table>'+[['Pending salary',r.pendingSalary],['Leave encashment',r.leaveEncashment],['Gratuity',r.gratuity],
+ ['Earnings',r.earnings],['Deductions (incl. loan ₹'+loan+')',r.deductions],['Net FnF',r.net]]
+ .map(x=>'<tr><td>'+x[0]+'</td><td>₹'+x[1]+'</td></tr>').join('')+'</table>';};
+
+function reportsScreen(){const rows=latestRows();
+ const attPct=DB.attendance.length?Math.round(DB.attendance.filter(a=>a.status&&a.status.startsWith('PRESENT')).length/DB.attendance.length*100):0;
+ return '<div class="tabs">'+['Attendance & Time','Workforce','Leave','Attrition/Exits','Recruitment','Operations'].map((x,i)=>'<button class="'+(i===0?'on':'')+'">'+x+'</button>').join('')+'</div>'+
+ '<div class="grid">'+[['Attendance %',attPct+'%'],['Headcount',DB.employees.length],['Open requisitions',DB.requisitions.filter(r=>r.status!=='Closed').length],
+ ['Candidates',DB.candidates.length],['Separations',DB.separations.length],['Payroll net (latest)', '₹'+C.r2(rows.reduce((s,x)=>s+x.net,0))]]
+ .map(x=>'<div class="card"><div class="lbl">'+x[0]+'</div><div class="kpi">'+x[1]+'</div></div>').join('')+'</div>'+
+ '<div class="card"><button onclick="exportColl(\'attendance\')">Export attendance CSV</button>'+
+ '<button onclick="exportColl(\'employees\')">Export workforce CSV</button>'+
+ '<button onclick="exportColl(\'leaves\')">Export leave CSV</button>'+
+ '<button onclick="window.print()">Print overview</button></div>';}
+function adminScreen(){return '<div class="card"><h3>Users & Roles (RBAC enforced)</h3>'+
+ '<input id="u_name" placeholder="username"><input id="u_pw" type="password" placeholder="password (min 10)">'+
+ '<select id="u_role"><option>Admin</option><option>HR</option><option>Manager</option><option>Employee</option></select>'+
+ '<select id="u_emp"><option value="">— employee link —</option>'+empOptions()+'</select>'+
+ '<button onclick="addUser()">'+t('add')+' user</button>'+
+ table(['username','role'],DB.users)+'</div>'+
+ '<div class="card"><h3>Organization</h3><input id="d_name" placeholder="department"><button onclick="addDept()">Add department</button>'+
+ table(['name'],DB.departments)+'<h3>Branches</h3>'+table(['name'],DB.branches)+'</div>'+
+ '<div class="card"><h3>Role permissions</h3>'+Object.entries(DB.roles).map(([k,v])=>'<p><b>'+k+'</b>: '+esc(v.join(', '))+'</p>').join('')+'</div>';}
+window.addUser=()=>{const pw=val('u_pw');if(pw.length<10)return alert('password min 10 chars');
+ if(DB.users.find(u=>u.username===val('u_name')))return alert('username exists');
+ DB.users.push({id:uid(),username:val('u_name'),pwHash:hashPw(pw),role:val('u_role'),employeeId:val('u_emp')});
+ audit('CREATE','user '+val('u_name')+' '+val('u_role'));render();};
+window.addDept=()=>{DB.departments.push({id:uid(),name:val('d_name')});audit('CREATE','department');render();};
+function companyParamsScreen(){return '<div class="card"><h3>Company Parameters</h3>'+
+ ['name','currency','fyStart','pan','tan','gstin'].map(f=>'<label>'+f+' <input id="cp_'+f+'" value="'+esc(DB.company[f]||'')+'"></label><br>').join('')+
+ '<button onclick="saveCompany()">'+t('save')+'</button></div>';}
+window.saveCompany=()=>{['name','currency','fyStart','pan','tan','gstin'].forEach(f=>DB.company[f]=val('cp_'+f));
+ audit('UPDATE','company parameters');render();};
+function importExportScreen(){return '<div class="card"><h3>Import employees CSV</h3>'+
+ '<p class="muted">Header: code,name,department,designation,basic,hra,allowances,uan,account,ifsc</p>'+
+ '<textarea id="imp_text" rows="6" cols="80" placeholder="code,name,department,designation,basic,hra,allowances,uan,account,ifsc"></textarea><br>'+
+ '<button onclick="importEmp()">Validate & import</button><div id="imp_out"></div></div>'+
+ '<div class="card"><h3>Export</h3>'+['employees','attendance','leaves','payrollRuns','audit'].map(c=>'<button class="sec" onclick="exportColl(\''+c+'\')">'+c+'</button>').join('')+'</div>';}
+window.importEmp=()=>{const rows=C.parseCsv(val('imp_text'));
+ const res=C.validateEmployees(rows,DB.employees.map(e=>e.code));
+ res.employees.forEach(e=>DB.employees.push(Object.assign({id:uid(),status:'Active'},e)));
+ audit('IMPORT','employees '+res.employees.length+' errors '+res.errors.length);
+ $('imp_out').innerHTML='<p class="ok">Imported '+res.employees.length+'</p>'+res.errors.map(e=>'<p class="bad">'+esc(e)+'</p>').join('');};
+function auditScreen(){const v=C.auditVerify(DB.audit);
+ return '<div class="card"><h3>Audit chain — '+(v.ok?'<span class="ok">Verified ('+v.count+' entries)</span>':'<span class="bad">BROKEN at '+esc(v.at)+'</span>')+'</h3>'+
+ table(['ts','actor','action','details','hash'],DB.audit.slice().reverse())+'</div>';}
+function backupScreen(){return '<div class="card"><h3>Backup & Restore</h3>'+
+ '<input id="bk_pw" type="password" placeholder="backup password"><button onclick="dlBackup()">Download encrypted backup</button><br>'+
+ '<textarea id="bk_text" rows="5" cols="80" placeholder="paste backup content to restore"></textarea><br>'+
+ '<button class="danger" onclick="restoreBackup()">Restore (replaces local data)</button>'+
+ '<p class="muted">Password-based XOR+base64 obfuscation for local backup file; keep password safe. (Same honesty note as UBOS backup package.)</p></div>';}
+window.dlBackup=()=>{if(val('bk_pw').length<6)return alert('backup password min 6');
+ download('ubos-backup.txt',C.xorCrypt(JSON.stringify(DB),val('bk_pw')));audit('EXPORT','backup');};
+window.restoreBackup=()=>{try{const data=JSON.parse(C.xorDecrypt(val('bk_text'),val('bk_pw')));
+ if(!data.users)throw new Error('bad');DB=data;save();audit('RESTORE','backup restored');alert('Restored');render();}
+ catch(e){alert('Restore failed: wrong password or corrupt backup');}};
+function syncScreen(){return '<div class="card"><h3>Sync</h3><p>Local-first: all data is in this browser (localStorage). '+
+ 'UBOS sync server (~/workspace/ubos/sync-server) contract: POST /sync, GET /pull, GET /health with Bearer token.</p>'+
+ '<input id="sy_url" placeholder="http://127.0.0.1:8765" style="min-width:260px"><input id="sy_token" type="password" placeholder="token">'+
+ '<button onclick="syncHealth()">Check health</button><div id="sy_out"></div></div>';}
+window.syncHealth=async()=>{try{const r=await fetch(val('sy_url')+'/health');$('sy_out').innerHTML='<p class="ok">Server: '+r.status+'</p>';}
+ catch(e){$('sy_out').innerHTML='<p class="bad">Not reachable (start the UBOS sync server first)</p>';}};
+function learningScreen(id){const map={learning:['courses','My Learning — assigned & in-progress courses'],
+ explore:['courses','Explore Courses — catalog'],myAssessments:['assessments','My Assessments'],
+ teamLearning:['courses',"My Team's Learning"],workbench:['courses','L&D Workbench'],
+ authoring:['courses','Course Authoring (Courses / AI Assistant / Learning Paths)'],ldadmin:['courses','L&D Administration']};
+ const[coll,title]=map[id]||['courses',id];
+ const done=(DB.courses||[]).filter(c=>c.status==='Completed').length;
+ return '<div class="grid">'+[['Courses',DB.courses.length],['Completed',done],['Assessments',DB.assessments.length],['Sessions',DB.sessions.length]]
+ .map(x=>'<div class="card"><div class="lbl">'+x[0]+'</div><div class="kpi">'+x[1]+'</div></div>').join('')+'</div>'+
+ '<div class="card"><h3>'+title+'</h3>'+(GENERIC[coll]?genericScreen(coll):'')+'</div>';}
+const SPECIAL={dashboard,employees:employeesScreen,leave:leaveScreen,attendance:attendanceScreen,myRequests:requestsScreen,
+approvals:approvalsScreen,connect:connectScreen,notifications:notificationsScreen,payroll:payrollScreen,payslips:payslipsScreen,
+statutory:statutoryScreen,bank:bankScreen,jv:jvScreen,loans:loansScreen,fnf:fnfScreen,reports:reportsScreen,admin:adminScreen,
+companyParams:companyParamsScreen,importexport:importExportScreen,audit:auditScreen,backup:backupScreen,sync:syncScreen,
+learning:()=>learningScreen('learning'),explore:()=>learningScreen('explore'),myAssessments:()=>learningScreen('myAssessments'),
+teamLearning:()=>learningScreen('teamLearning'),workbench:()=>learningScreen('workbench'),authoring:()=>learningScreen('authoring'),
+ldadmin:()=>learningScreen('ldadmin')};
+window.go=id=>{if(!can(id)){alert('No permission for this screen ('+session.role+')');return;}screen=id;tab='';render();};
+window.setWs=w=>{workspace=w;screen=w==='HRMS'?'dashboard':'learning';render();};
+window.setLang=l=>{lang=l;localStorage.setItem('ubos-lang',l);render();};
+window.logout=()=>{session=null;sessionStorage.removeItem('ubos-session');render();};
+function render(){const root=$('root');
+ if(!session){const first=!DB.users.length;
+  root.innerHTML='<div id="login" class="hero"><div class="aurora"></div><h2>UBOS Web Portal</h2><p class="edition">Noctic HR Edition</p><p class="muted">'+(first?t('createAdmin'):t('login'))+'</p>'+
+  '<input id="li_user" placeholder="'+t('username')+'" style="width:100%"><br>'+
+  '<input id="li_pw" type="password" placeholder="'+t('password')+'" style="width:100%"><br>'+
+  '<button onclick="doLogin()" style="width:100%">'+(first?t('createAdmin'):t('login'))+'</button>'+
+  '<p>'+['en','hi','mr'].map(l=>'<button class="sec" onclick="setLang(\''+l+'\')">'+l.toUpperCase()+'</button>').join('')+'</p></div>';return;}
+ const menus=MENUS.filter(m=>m[0]===workspace);
+ const unread=DB.notifications.filter(n=>!n.read).length;
+ let body;
+ if(!can(screen))body='<div class="card"><p class="bad">No permission ('+esc(session.role)+')</p></div>';
+ else if(SPECIAL[screen])body=SPECIAL[screen]();
+ else if(GENERIC[screen])body=genericScreen(screen);
+ else body='<div class="card">'+t('empty')+'</div>';
+ const label=(()=>{for(const m of MENUS)for(const s of m[2])if(s[0]===screen)return t(s[1]);return screen;})();
+ root.innerHTML='<div id="app"><div id="side"><h2>UBOS</h2><p class="edition">Noctic HR Edition</p>'+
+ '<div class="tabs"><button class="'+(workspace==='HRMS'?'on':'')+'" onclick="setWs(\'HRMS\')">HRMS</button>'+
+ '<button class="'+(workspace==='Learning'?'on':'')+'" onclick="setWs(\'Learning\')">Learning</button></div>'+
+ menus.map(m=>'<div class="grp">'+m[1]+'</div>'+m[2].filter(s=>can(s[0])).map(s=>
+  '<button class="nav'+(screen===s[0]?' on':'')+'" onclick="go(\''+s[0]+'\')">'+t(s[1])+'</button>').join('')).join('')+
+ '<div class="grp">'+esc(session.username)+' · '+esc(session.role)+'</div>'+
+ '<button class="nav" onclick="logout()">'+t('logout')+'</button></div>'+
+ '<div id="main"><div id="top"><h2 style="margin:0">'+esc(label)+'</h2>'+
+ '<button class="sec" onclick="openPalette()" title="Ctrl+K">⌘K</button><button class="sec" onclick="toggleTheme()" title="Theme">◐</button><input placeholder="'+t('search')+' people" onkeydown="if(event.key===\'Enter\')go(\'employees\')">'+
+ '<button class="sec" onclick="openPalette()" title="Ctrl+K">⌘K</button><button class="sec" onclick="toggleTheme()" title="Theme">◐</button><button class="sec" onclick="openDrawer()">🔔 '+unread+'</button>'+
+ ['en','hi','mr'].map(l=>'<button class="sec" onclick="setLang(\''+l+'\')">'+l.toUpperCase()+'</button>').join('')+
+ '<span class="muted">'+esc(DB.company.name)+'</span></div>'+body+'</div></div>';}
+window.doLogin=()=>{const u=val('li_user'),pw=val('li_pw');
+ if(!DB.users.length){if(!u||pw.length<10)return alert('Username + password min 10 chars');
+  DB.users.push({id:uid(),username:u,pwHash:hashPw(pw),role:'Admin'});save();
+  session={username:u,role:'Admin'};sessionStorage.setItem('ubos-session',JSON.stringify(session));
+  audit('CREATE','first admin '+u);render();return;}
+ const user=DB.users.find(x=>x.username===u&&x.pwHash===hashPw(pw));
+ if(!user)return alert('Invalid credentials');
+ session={username:user.username,role:user.role,employeeId:user.employeeId};
+ sessionStorage.setItem('ubos-session',JSON.stringify(session));audit('LOGIN',u);render();};
+render();
+</script><script>'use strict';
+/* UBOS Web Portal upgrade (Noctic HR edition) — in-place additions.
+   Loaded after app.js; extends menus/screens/RBAC without replacing existing 52 screens. */
+(function(){
+const NEW_COLLECTIONS=['expenses','helpdesk','objectives','reviews360','assets','fieldVisits','biometricLogs','documents','announcements','onboardingTasks','integrations','pulseSurveys'];
+NEW_COLLECTIONS.forEach(c=>{if(!Array.isArray(DB[c]))DB[c]=[];});
+if(!DB.settings)DB.settings={selfieAttendance:true,geoFence:true,faceKiosk:false,biometricSync:true,geoRadiusMeters:200};
+if(!DB.integrations.length)DB.integrations=[
+ {id:uid(),name:'eSSL Biometric',category:'Attendance hardware',status:'Not connected'},
+ {id:uid(),name:'Tally / Zoho Books',category:'Accounting (Salary JV export)',status:'Export ready'},
+ {id:uid(),name:'WhatsApp / Teams / Slack',category:'Notifications webhook',status:'Not connected'},
+ {id:uid(),name:'Job Portals',category:'Hiring',status:'Not connected'},
+ {id:uid(),name:'SSO (SAML/OIDC)',category:'Identity',status:'Not connected'},
+ {id:uid(),name:'API Keys & Webhooks',category:'Developer',status:'Not connected'}];
+const NEW_SCREENS=['expenses','helpdesk','performance','hiringPipeline','onboardingChecklist','assets','fieldTracking','biometric','attendanceModes','anomaly','plans','integrations','documents','announcements'];
+['HR','Manager'].forEach(r=>{NEW_SCREENS.forEach(s=>{if(DB.roles[r]&&!DB.roles[r].includes(s))DB.roles[r].push(s);});});
+['expenses','helpdesk','performance','assets','documents','announcements','fieldTracking','attendanceModes'].forEach(s=>{
+ if(DB.roles.Employee&&!DB.roles.Employee.includes(s))DB.roles.Employee.push(s);});
+save();
+
+Object.assign(GENERIC,{
+ expenses:['expenses',['employee','category','amount','date','description','status'],['employee','category','amount','date','description','status']],
+ helpdesk:['helpdesk',['title','category','priority','assignee','status','createdAt'],['title','category','priority','assignee','status','sla']],
+ assets:['assets',['assetTag','name','category','assignedTo','purchaseDate','cost','status'],['assetTag','name','category','assignedTo','purchaseDate','cost','status','bookValue']],
+ fieldVisits:['fieldVisits',['employee','client','location','checkIn','checkOut','status'],['employee','client','location','checkIn','checkOut','status']],
+ biometricLogs:['biometricLogs',['device','employeeCode','punchTime','direction','syncStatus'],['device','employeeCode','punchTime','direction','syncStatus']],
+ documents:['documents',['employee','docType','fileName','expiryDate','status'],['employee','docType','fileName','expiryDate','status']],
+ announcements:['announcements',['title','audience','publishDate','body','status'],['title','audience','publishDate','body','status']],
+ onboardingTasks:['onboardingTasks',['joiner','task','owner','dueDate','status'],['joiner','task','owner','dueDate','status']],
+ objectives:['objectives',['employee','objective','keyResult','weight','progress','status'],['employee','objective','keyResult','weight','progress','status']],
+ reviews360:['reviews360',['employee','reviewer','reviewerType','rating','comment','status'],['employee','reviewer','reviewerType','rating','comment','status']]});
+
+/* enrich generic rows with computed columns */
+const _genericScreen=genericScreen;
+window.genericScreen=function(id){
+ if(id==='expenses'){const s=C.expenseSummary(DB.expenses);
+  return '<div class="grid">'+[['Total claims','₹'+s.total],['Approved','₹'+s.approved],['Pending','₹'+s.pending]]
+   .map(x=>'<div class="card"><div class="lbl">'+x[0]+'</div><div class="kpi">'+x[1]+'</div></div>').join('')+'</div>'+_genericScreen(id);}
+ if(id==='helpdesk'){DB.helpdesk.forEach(x=>{const s=C.slaStatus(x);x.sla=s.breached?'BREACHED ('+s.elapsedHours+'h)':s.remainingHours+'h left';});}
+ if(id==='assets'){DB.assets.forEach(x=>{x.bookValue='₹'+C.assetBookValue(x.cost,x.purchaseDate,today(),5).bookValue;});}
+ return _genericScreen(id);};
+
+function performanceScreen(){const byEmp={};DB.objectives.forEach(o=>{(byEmp[o.employee]=byEmp[o.employee]||[]).push(o);});
+ const scores=Object.entries(byEmp).map(([employee,rows])=>{const s=C.okrScore(rows);
+  return{employee,objectives:s.count,score:s.score+'%',rating:s.rating};});
+ return '<div class="card"><h3>Performance & OKRs — weighted score</h3>'+
+  (scores.length?table(['employee','objectives','score','rating'],scores):'<p class="muted">'+t('empty')+'</p>')+'</div>'+
+  '<div class="card"><h3>Objectives / KRAs</h3>'+_genericScreen('objectives')+'</div>'+
+  '<div class="card"><h3>360° Reviews</h3>'+_genericScreen('reviews360')+'</div>';}
+function hiringPipelineScreen(){const stages=['Applied','Screening','Interview','Offer','Hired','Rejected'];
+ return '<div class="card"><h3>Hiring Pipeline</h3><p class="muted">Move candidates across stages; Hired candidates can be converted to onboarding.</p></div>'+
+ '<div class="kanban">'+stages.map(st=>'<div class="card kcol"><h4>'+st+' ('+DB.candidates.filter(c=>(c.stage||'Applied')===st).length+')</h4>'+
+  DB.candidates.filter(c=>(c.stage||'Applied')===st).map(c=>'<div class="kcard"><b>'+esc(c.name)+'</b><br><span class="muted">'+esc(c.position)+'</span><br>'+
+   stages.filter(s=>s!==st).slice(0,3).map(s=>'<button class="sec" onclick="moveCandidate(\''+c.id+'\',\''+s+'\')">'+s+'</button>').join('')+
+   (st==='Hired'?'<button onclick="candidateToOnboarding(\''+c.id+'\')">→ Onboarding</button>':'')+'</div>').join('')+'</div>').join('')+'</div>';}
+window.moveCandidate=(id,stage)=>{const c=DB.candidates.find(x=>x.id===id);if(c){c.stage=stage;audit('UPDATE','candidate '+c.name+' → '+stage);}render();};
+window.candidateToOnboarding=id=>{const c=DB.candidates.find(x=>x.id===id);if(!c)return;
+ DB.onboarding.push({id:uid(),name:c.name,position:c.position,department:'',joiningDate:'',documents:'Pending',status:'Pre-boarding'});
+ DB.onboardingTasks.push({id:uid(),joiner:c.name,task:'Document verification',owner:'HR',dueDate:'',status:'Pending'},
+  {id:uid(),joiner:c.name,task:'Day-1 laptop & ID card',owner:'IT/Admin',dueDate:'',status:'Pending'},
+  {id:uid(),joiner:c.name,task:'PF/ESI/bank details collection',owner:'HR',dueDate:'',status:'Pending'});
+ audit('CREATE','onboarding from candidate '+c.name);notify('Onboarding started',c.name);go('onboardingChecklist');};
+function attendanceModesScreen(){const s=DB.settings;
+ const row=(k,label,desc)=>'<p><label><input type="checkbox" id="set_'+k+'" '+(s[k]?'checked':'')+'> <b>'+label+'</b></label><br><span class="muted">'+desc+'</span></p>';
+ return '<div class="card"><h3>Attendance Modes (Monitor HR / Keka parity settings)</h3>'+
+ row('selfieAttendance','Selfie attendance','Employee punches with selfie from mobile (simulated setting in local build; camera capture needs mobile app).')+
+ row('geoFence','GPS geo-fence','Punch allowed only inside office radius.')+
+ '<label>Geo-fence radius (meters) <input id="set_geoRadiusMeters" type="number" value="'+esc(s.geoRadiusMeters)+'"></label>'+
+ row('faceKiosk','Face attendance kiosk','Offline face-recognition kiosk at gate (hardware/app pairing required).')+
+ row('biometricSync','Biometric device sync','eSSL-type device punches sync into Attendance; see Biometric Sync Log.')+
+ '<br><button onclick="saveAttModes()">'+t('save')+'</button></div>';}
+window.saveAttModes=()=>{['selfieAttendance','geoFence','faceKiosk','biometricSync'].forEach(k=>DB.settings[k]=$('set_'+k).checked);
+ DB.settings.geoRadiusMeters=+val('set_geoRadiusMeters')||200;audit('UPDATE','attendance modes');render();};
+function biometricScreen(){return '<div class="card"><h3>Biometric Sync Log</h3>'+
+ '<button onclick="simulateSync()">Simulate device sync (demo)</button>'+
+ '<p class="muted">Real eSSL device sync needs the device SDK/agent on the office network; this log records every punch received.</p></div>'+
+ _genericScreen('biometricLogs');}
+window.simulateSync=()=>{const e=DB.employees[0];
+ DB.biometricLogs.unshift({id:uid(),device:'Gate-1 (simulated)',employeeCode:e?e.code:'—',
+  punchTime:new Date().toISOString().slice(0,16).replace('T',' '),direction:'IN',syncStatus:'Synced'});
+ audit('SYNC','biometric simulated sync');render();};
+function anomalyScreen(){const runs=DB.payrollRuns;const cur=runs.length?runs[runs.length-1].rows:computeRun(today().slice(0,7));
+ const prev=runs.length>1?runs[runs.length-2].rows:[];
+ const list=C.payrollAnomalies(cur,prev);
+ return '<div class="card"><h3>Payroll Anomaly Checks (pre-finalize SmartAudit)</h3>'+
+ (list.length?table(['code','type','detail'],list):'<p class="ok">No anomalies found in current payroll data.</p>')+
+ '<p class="muted">Checks: negative net, deductions &gt;60% gross, missing UAN, missing bank details, net swing &gt;30% vs previous run, paid-days overflow.</p></div>';}
+function plansScreen(){const plans=[
+ ['Foundation','Core HR, Attendance, Leave, Payroll, ESS','For small teams getting off Excel'],
+ ['Strength','Foundation + Performance/OKR, Helpdesk, Expense, Hiring','For growing companies'],
+ ['Growth','Strength + PSA Timesheets, Pulse, Integrations/API, multi-branch','For larger / multi-location']];
+ return '<div class="card"><h3>Plan Packaging</h3><p class="muted">Indicative packaging structure (Keka-style). Final pricing is owner-decided; no price is claimed here.</p></div>'+
+ '<div class="grid">'+plans.map(p=>'<div class="card plan"><h3>'+p[0]+'</h3><p>'+p[1]+'</p><p class="muted">'+p[2]+'</p></div>').join('')+'</div>';}
+function integrationsScreen(){return '<div class="card"><h3>Integrations</h3>'+
+ table(['name','category','status'],DB.integrations,
+  r=>'<button class="sec" onclick="toggleIntegration(\''+r.id+'\')">'+(r.status==='Connected'?'Disconnect':'Mark connected')+'</button>')+
+ '<p class="muted">Status tracking only in local build — real connectors need server/backend credentials, never stored in browser.</p></div>';}
+window.toggleIntegration=id=>{const x=DB.integrations.find(i=>i.id===id);if(x){x.status=x.status==='Connected'?'Not connected':'Connected';
+ audit('UPDATE','integration '+x.name+' '+x.status);}render();};
+
+Object.assign(SPECIAL,{
+ expenses:()=>genericScreen('expenses'),helpdesk:()=>genericScreen('helpdesk'),
+ performance:performanceScreen,hiringPipeline:hiringPipelineScreen,
+ onboardingChecklist:()=>genericScreen('onboardingTasks'),assets:()=>genericScreen('assets'),
+ fieldTracking:()=>genericScreen('fieldVisits'),biometric:biometricScreen,
+ attendanceModes:attendanceModesScreen,anomaly:anomalyScreen,plans:plansScreen,
+ integrations:integrationsScreen,documents:()=>genericScreen('documents'),
+ announcements:()=>genericScreen('announcements')});
+
+/* menus: insert new groups before INSIGHTS */
+const idx=MENUS.findIndex(m=>m[0]==='HRMS'&&m[1]==='INSIGHTS');
+MENUS.splice(idx<0?MENUS.length:idx,0,
+ ['HRMS','PERFORMANCE & OPERATIONS',[['performance','Performance & OKRs'],['expenses','Expense & Travel'],['helpdesk','Helpdesk & SLA'],['assets','Asset Management'],['announcements','Announcements']]],
+ ['HRMS','WORKFORCE OPS',[['hiringPipeline','Hiring Pipeline'],['onboardingChecklist','Onboarding Checklist'],['fieldTracking','Field Staff Tracking'],['biometric','Biometric Sync Log'],['attendanceModes','Attendance Modes'],['documents','Document Vault']]],
+ ['HRMS','SMART CHECKS',[['anomaly','Payroll Anomaly Checks'],['plans','Plan Packaging'],['integrations','Integrations']]]);
+
+/* theme toggle + command palette + notifications drawer */
+window.toggleTheme=()=>{const cur=document.documentElement.dataset.theme==='light'?'dark':'light';
+ document.documentElement.dataset.theme=cur;localStorage.setItem('ubos-theme',cur);};
+document.documentElement.dataset.theme=localStorage.getItem('ubos-theme')||'dark';
+window.openPalette=()=>{closePalette();
+ const items=[];MENUS.forEach(m=>m[2].forEach(s=>{if(can(s[0])&&!items.find(i=>i[0]===s[0]))items.push(s);}));
+ const div=document.createElement('div');div.id='palette';
+ div.innerHTML='<div class="pal-box"><input id="pal_q" placeholder="Search screens… (Esc to close)" autocomplete="off">'+
+ '<div id="pal_list">'+items.map(s=>'<button class="nav" data-label="'+esc(t(s[1]).toLowerCase())+'" onclick="closePalette();go(\''+s[0]+'\')">'+esc(t(s[1]))+'</button>').join('')+'</div></div>';
+ div.onclick=e=>{if(e.target===div)closePalette();};document.body.appendChild(div);
+ const q=$('pal_q');q.focus();q.oninput=()=>{const v=q.value.toLowerCase();
+  document.querySelectorAll('#pal_list .nav').forEach(b=>b.style.display=b.dataset.label.includes(v)?'':'none');};};
+window.closePalette=()=>{const p=$('palette');if(p)p.remove();};
+window.openDrawer=()=>{closeDrawer();const div=document.createElement('div');div.id='drawer';
+ div.innerHTML='<div class="drawer-box"><h3>'+t('notifications')+' <button class="sec" onclick="closeDrawer()">✕</button></h3>'+
+ (DB.notifications.length?DB.notifications.slice(0,20).map(n=>'<p>'+(n.read?'':'<b>•</b> ')+'<b>'+esc(n.title)+'</b> '+esc(n.msg)+'<br><span class="muted">'+esc(n.ts)+'</span></p>').join('')
+ :'<p class="muted">'+t('empty')+'</p>')+'<button onclick="markRead();closeDrawer()">Mark all as read</button></div>';
+ div.onclick=e=>{if(e.target===div)closeDrawer();};document.body.appendChild(div);};
+window.closeDrawer=()=>{const d=$('drawer');if(d)d.remove();};
+document.addEventListener('keydown',e=>{
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(session)openPalette();}
+ if(e.key==='Escape'){closePalette();closeDrawer();}});
+render();
+})();
+</script></body></html>
