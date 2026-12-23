@@ -121,6 +121,78 @@ html[data-theme=light] pre{background:#11172e}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important;scroll-behavior:auto!important}.kinetic .w{opacity:1;transform:none}.reveal{opacity:1;transform:none}}
 @media print{#side,#top,button{display:none}.card{box-shadow:none}}
 
+/* ===== Motion landing (reference-adapted, self-contained) ===== */
+button{border-radius:999px}
+@keyframes rise{from{opacity:0;transform:translateY(22px) scale(.98);filter:blur(6px)}to{opacity:1;transform:none;filter:blur(0)}}
+.motion-landing{background:#000;color:#fff}
+.m-page{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;min-height:100vh;min-height:100dvh;padding:clamp(16px,2.4vh,28px) clamp(14px,3vw,32px);overflow:hidden}
+.m-header{flex-shrink:0;display:flex;align-items:center;justify-content:center;width:100%;max-width:820px;gap:clamp(14px,2.8vw,28px);animation:mSlideDown .7s var(--ease) both}
+@keyframes mSlideDown{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:none}}
+.m-logo{width:clamp(42px,4.4vw,48px);height:clamp(42px,4.4vw,48px);border-radius:50%;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.35);display:grid;place-items:center;flex-shrink:0;transition:transform .3s var(--ease)}
+.m-logo:hover{transform:scale(1.05) rotate(-3deg)}.m-logo svg{width:72%;height:72%}
+.m-nav{display:flex;align-items:center;justify-content:space-around;flex:1;max-width:430px;height:48px;padding:4px 8px;background:#fff;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.m-nav a{position:relative;font-weight:550;font-size:clamp(13px,1.4vw,15px);letter-spacing:-.01em;color:#2e2e2e;opacity:.5;padding:6px 10px;transition:opacity .2s;text-decoration:none}
+.m-nav a:hover{opacity:.78}.m-nav a.active{opacity:1}
+.m-nav a.active::after,.m-links a.active::after{content:"";position:absolute;left:50%;bottom:3px;width:3px;height:3px;margin-left:-1.5px;border-radius:50%;background:#000;box-shadow:-5px 0 #000,5px 0 #000}
+.m-head-actions{display:flex;align-items:center;gap:8px}
+.m-lang{background:transparent;border:1px solid rgba(255,255,255,.28);color:#d6d6d6;box-shadow:none;min-height:38px;padding:6px 11px;font-size:12px;margin:0}
+.m-lang::after{display:none}.m-lang:hover{background:rgba(255,255,255,.12);color:#fff}
+.m-signin{display:inline-flex;align-items:center;height:48px;padding:0 24px;background:#28282a;color:#c8c8c8;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.35);font-weight:550;font-size:14.5px;text-decoration:none;transition:all .25s var(--ease);white-space:nowrap}
+.m-signin:hover{background:#343436;color:#fff;transform:translateY(-1px)}
+.m-burger{display:none;width:48px;height:48px;min-height:48px;border-radius:50%;background:#28282a;box-shadow:none;position:relative;flex-shrink:0;margin:0;padding:0}
+.m-burger::after{display:none}
+.m-burger span{position:absolute;left:15px;width:18px;height:1.5px;background:#fff;transition:transform .3s,background .3s,opacity .3s}
+.m-burger span:nth-child(1){top:17px}.m-burger span:nth-child(2){top:23.25px}.m-burger span:nth-child(3){top:29.5px}
+.m-burger[aria-expanded=true]{background:#fff}
+.m-burger[aria-expanded=true] span{background:#000}
+.m-burger[aria-expanded=true] span:nth-child(1){transform:translateY(6.25px) rotate(45deg)}
+.m-burger[aria-expanded=true] span:nth-child(2){opacity:0}
+.m-burger[aria-expanded=true] span:nth-child(3){transform:translateY(-6.25px) rotate(-45deg)}
+.m-overlay{position:fixed;inset:0;background:rgba(0,0,0,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:90;animation:fadein .28s both}
+.m-menu{position:fixed;left:14px;right:14px;top:82px;background:#fff;border-radius:28px;padding:22px 18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.5);z-index:95;animation:mMenuIn .38s var(--ease) both;display:flex;flex-direction:column;align-items:stretch;text-align:center}
+.m-menu[hidden],.m-overlay[hidden]{display:none}
+@keyframes mMenuIn{from{opacity:0;transform:translateY(-12px) scale(.97)}to{opacity:1;transform:none}}
+.m-links a{display:block;position:relative;padding:14px 0 20px;color:#2e2e2e;font-weight:550;font-size:17px;text-decoration:none;opacity:0;animation:mLinkIn .4s var(--ease) forwards}
+.m-links a.active::after{bottom:9px}
+.m-links a:nth-child(1){animation-delay:.08s}.m-links a:nth-child(2){animation-delay:.14s}.m-links a:nth-child(3){animation-delay:.2s}.m-links a:nth-child(4){animation-delay:.26s}
+@keyframes mLinkIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.m-menu-langs{display:flex;justify-content:center;gap:6px;margin:4px 0 10px}
+.m-menu-signin{justify-content:center;width:100%}
+body.menu-open{overflow:hidden}
+.m-hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;max-width:980px;width:100%;min-height:0;padding:26px 0}
+.m-anim{opacity:0;transform:translateY(22px) scale(.98);filter:blur(6px);animation:mReveal .85s var(--ease) forwards;animation-delay:var(--d,0s)}
+@keyframes mReveal{to{opacity:1;transform:none;filter:blur(0)}}
+.m-trust{--ts:clamp(36px,4.5vw,42px);display:inline-flex;align-items:center;margin-bottom:clamp(16px,2.5vh,26px)}
+.m-av{width:var(--ts);height:var(--ts);border-radius:50%;background:#28282a;border:1px solid rgba(255,255,255,.4);padding:4px;position:relative;transition:transform .35s var(--ease)}
+.m-av i{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#fff;color:#111;font:800 calc(var(--ts)*.30)/1 var(--font-mono);font-style:normal}
+.m-av+.m-av{margin-left:calc(var(--ts)*-.42)}
+.m-av.a1{z-index:1}.m-av.a2{z-index:2}.m-av.a3{z-index:4}
+.m-trust:hover .a1{transform:translateY(-2px)}.m-trust:hover .a2{transform:translateY(-4px)}.m-trust:hover .a3{transform:translateY(-2px)}
+.m-pill{min-height:var(--ts);display:inline-flex;align-items:center;background:#28282a;border:1px solid rgba(255,255,255,.4);border-radius:999px;margin-left:calc(var(--ts)*-.42);padding:6px 16px 6px calc(var(--ts)*.58);z-index:3;position:relative;font-weight:550;color:#d8d5d6;font-size:clamp(12px,1.4vw,13.5px)}
+.m-headline{font-family:var(--font-mono);font-weight:700;color:#fff;font-size:clamp(30px,6.4vw,82px);letter-spacing:-.045em;line-height:1.1;margin:0;max-width:100%}
+.m-headline span{display:block;opacity:0;transform:translateY(14px);filter:blur(6px);animation:mHead .85s var(--ease) forwards}
+.m-headline span:nth-child(1){animation-delay:.12s}.m-headline span:nth-child(2){animation-delay:.3s}
+@keyframes mHead{to{opacity:1;transform:none;filter:blur(0)}}
+@supports((-webkit-background-clip:text) or (background-clip:text)){
+.m-headline span{background-image:radial-gradient(circle,#fff 1.55px,rgba(255,255,255,.16) 1.75px);background-size:6px 6px;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}}
+.m-sub{max-width:min(540px,94%);margin-top:clamp(14px,2.4vh,24px);font-size:clamp(15px,1.8vw,18px);color:#d0d0d0;line-height:1.55}
+.m-cta{display:inline-block;margin-top:clamp(18px,3vh,30px);background:#fff;color:#000;font-weight:650;font-size:15px;padding:14px 30px;border-radius:999px;text-decoration:none;box-shadow:0 0 0 1px rgba(255,255,255,.15),0 0 22px rgba(255,255,255,.32),0 0 44px rgba(255,255,255,.12);transition:transform .3s var(--ease),box-shadow .3s;animation-name:mPulse}
+.m-cta:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 0 0 1px rgba(255,255,255,.25),0 0 30px rgba(255,255,255,.5),0 0 60px rgba(255,255,255,.22)}
+@keyframes mPulse{0%{opacity:0;transform:translateY(22px) scale(.98);filter:blur(6px)}70%{opacity:1;transform:translateY(0) scale(1.04);filter:blur(0)}100%{opacity:1;transform:none;filter:blur(0)}}
+.m-beam{justify-content:center;margin:26px 0 0;max-width:820px;width:100%}
+.m-beam .node{background:rgba(40,40,42,.72);border-color:rgba(255,255,255,.22);color:#f2f2f2}
+.m-stats{flex-shrink:0;display:grid;grid-template-columns:repeat(4,1fr);width:100%;max-width:920px;gap:12px;text-align:center;padding-bottom:clamp(4px,2vh,22px)}
+.m-stat{display:flex;flex-direction:column;align-items:center;gap:4px}
+.m-ico{font-family:var(--font-mono);font-weight:700;font-size:clamp(22px,3vw,33px);line-height:1;color:#fff}
+.m-val{font-size:clamp(19px,2.2vw,27px);letter-spacing:-.025em;font-variant-numeric:tabular-nums;color:#fff;font-weight:650}
+.m-lbl{color:#9a9a9a;font-size:clamp(11px,1.2vw,12.5px)}
+.motion-landing .hero-wrap{background:linear-gradient(180deg,#000,var(--bg) 180px)}
+@media(max-width:760px){.m-nav,.m-head-actions .m-signin,.m-lang{display:none}.m-header{justify-content:space-between;max-width:100%}.m-logo{width:48px;height:48px}.m-burger{display:block}
+.m-headline{letter-spacing:-.07em;line-height:1.06;font-size:clamp(29px,9vw,64px)}.m-stats{grid-template-columns:repeat(2,1fr);gap:20px 12px}.m-beam{display:none}}
+@media(max-width:420px){.m-trust{--ts:34px}.m-pill{font-size:12px;padding-right:12px}}
+@media(max-height:700px){.m-trust{margin-bottom:12px}.m-sub{margin-top:10px}.m-cta{margin-top:14px}}
+@media(prefers-reduced-motion:reduce){.m-anim,.m-headline span,.m-links a{opacity:1;transform:none;filter:none}}
+
 </style></head>
 <body><div id="root"></div>
 <script>
@@ -621,17 +693,29 @@ window.avatarMenu=()=>{const old=$('avatarMenu');if(old){old.remove();return;}
  const d=document.createElement('div');d.id='avatarMenu';d.className='menu-pop';
  d.innerHTML='<b>'+esc(session.username)+'</b><br><span class="muted">'+esc(session.role)+' · '+esc(DB.company.name)+'</span><hr><button class="sec" onclick="toggleTheme()">◐ Theme</button><button class="sec" onclick="go(\'admin\')">Branding &amp; Theme</button><button onclick="logout()">'+t('logout')+'</button>';
  document.getElementById('main').appendChild(d);};
+window.toggleMotionMenu=(open)=>{const b=$('mBurger'),m=$('mMenu'),o=$('mOverlay');if(!b)return;const v=open===undefined?b.getAttribute('aria-expanded')!=='true':open;b.setAttribute('aria-expanded',v);m.hidden=!v;o.hidden=!v;document.body.classList.toggle('menu-open',v);};
 function landing(first){
- const words='Noctiq HR — Autonomous Workforce, Payroll & Learning Intelligence'.split(' ');
  const slides=[['Command Dashboard','KPIs, attendance trend, approvals & announcements at a glance.'],['Real-Time Statutory Payroll','PF · ESI · PT · TDS computed live, payslips & bank files ready.'],['Biometric & Face Kiosk','Selfie, geo-fence, face-kiosk and biometric sync modes.'],['360° Performance & Hiring','OKRs, 360 reviews and a kanban hiring pipeline.'],['Learning Hub','Courses, assessments, OJT and team learning.']];
- return '<div class="landing"><div class="hero-wrap"><nav class="hero-nav"><div class="logo"><span class="logo-mark">N</span> Noctiq HR</div>'+
- '<div>'+['en','hi','mr'].map(l=>'<button class="sec" onclick="setLang(\''+l+'\')">'+l.toUpperCase()+'</button>').join('')+
- '<button class="sec icon-btn" aria-label="Theme" onclick="toggleTheme()">◐</button><a href="#login"><button>Sign In to Workspace</button></a></div></nav>'+
- '<div class="hero-grid"><section><p class="eyebrow">Enterprise HRMS · Payroll · Learning</p>'+
- '<h1 class="kinetic">'+words.map((w,i)=>'<span class="w'+(i<2?' grad-text':'')+'" style="animation-delay:'+(i*90)+'ms">'+esc(w)+'</span>').join(' ')+'</h1>'+
- '<p class="hero-sub">Attendance se statutory payroll tak — ek hi dynamic workspace, EN / HI / MR, audit-secured.</p>'+
- '<div class="beam" aria-label="Workflow">'+['Biometric / Face Kiosk','Shift & Attendance','Statutory Payroll','L&D & Insights'].map((n,i,a)=>'<span class="node">'+n+'</span>'+(i<a.length-1?'<span class="wire"></span>':'')).join('')+'</div>'+
- '<div class="metrics">'+[[66,'Core screens'],[2000,'UBOS capabilities'],[3,'Languages EN·HI·MR'],[100,'% audit-chained']].map(m=>'<div class="metric"><b>'+m[0]+(m[0]>=66?'+':'')+'</b><div class="lbl">'+m[1]+'</div></div>').join('')+'</div>'+
+ const nav=[['Home','#top-home',1],['Product','#modules',0],['Modules','#modules',0],['Sign in','#login',0]];
+ const stats=[['#',66,'','Core screens'],['<',3,'','Languages EN · HI · MR'],['%',9,'','Bank salary formats'],['*',2,'','Workspaces HRMS + Learning']];
+ return '<div class="landing motion-landing" id="top-home"><div class="m-page">'+
+ '<header class="m-header"><a class="m-logo" href="#top-home" aria-label="Noctiq HR home"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="#000" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17c1-6 6-9 12-8 3 .5 5 2 6 4"/><path d="M31 23c-1 6-6 9-12 8-3-.5-5-2-6-4"/><path d="M14 20h12"/></g><path d="M25 8l5 5-7 1zM15 32l-5-5 7-1z" fill="#000"/></svg></a>'+
+ '<nav class="m-nav" aria-label="Primary">'+nav.map(n=>'<a href="'+n[1]+'" class="'+(n[2]?'active':'')+'">'+n[0]+'</a>').join('')+'</nav>'+
+ '<div class="m-head-actions">'+['en','hi','mr'].map(l=>'<button class="m-lang" onclick="setLang(\''+l+'\')">'+l.toUpperCase()+'</button>').join('')+
+ '<a class="m-signin" href="#login">Sign in</a>'+
+ '<button class="m-burger" id="mBurger" aria-label="Menu" aria-expanded="false" aria-controls="mMenu" onclick="toggleMotionMenu()"><span></span><span></span><span></span></button></div></header>'+
+ '<div class="m-overlay" id="mOverlay" hidden onclick="toggleMotionMenu(false)"></div>'+
+ '<div class="m-menu" id="mMenu" hidden><nav class="m-links">'+nav.map(n=>'<a href="'+n[1]+'" class="'+(n[2]?'active':'')+'" onclick="toggleMotionMenu(false)">'+n[0]+'</a>').join('')+'</nav>'+
+ '<div class="m-menu-langs">'+['en','hi','mr'].map(l=>'<button class="sec" onclick="setLang(\''+l+'\')">'+l.toUpperCase()+'</button>').join('')+'<button class="sec" aria-label="Theme" onclick="toggleTheme()">◐ Theme</button></div>'+
+ '<a class="m-signin m-menu-signin" href="#login" onclick="toggleMotionMenu(false)">Sign in</a></div>'+
+ '<main class="m-hero"><div class="m-trust m-anim" style="--d:.05s"><span class="m-av a1"><i>HR</i></span><span class="m-av a2"><i>PY</i></span><span class="m-av a3"><i>L&amp;D</i></span><span class="m-pill">HRMS · Payroll · Learning — ek hi workspace</span></div>'+
+ '<h1 class="m-headline"><span>Workforce Intelligence</span><span>Designed To Evolve</span></h1>'+
+ '<p class="m-sub m-anim" style="--d:.28s">Noctiq HR — attendance se statutory payroll tak, hiring se learning tak. Ek dynamic, audit-secured workspace jo aapke saath evolve kare.</p>'+
+ '<a class="m-cta m-anim" style="--d:.4s" href="#login">Get Started</a>'+
+ '<div class="beam m-beam m-anim" style="--d:.5s" aria-label="Workflow">'+['Biometric / Face Kiosk','Shift & Attendance','Statutory Payroll','L&D & Insights'].map((n,i,a)=>'<span class="node">'+n+'</span>'+(i<a.length-1?'<span class="wire"></span>':'')).join('')+'</div></main>'+
+ '<footer class="m-stats" aria-label="Noctiq HR at a glance">'+stats.map((m,i)=>'<div class="m-stat m-anim" style="--d:'+(0.5+i*0.08)+'s"><div class="m-ico" aria-hidden="true">'+m[0]+'</div><div class="m-val" data-count="1">0'+m[2]+'</div><div class="m-lbl">'+m[3]+'</div><span hidden data-target="'+m[1]+'"></span></div>').join('')+'</footer>'+
+ '</div>'+
+ '<div class="hero-wrap" id="modules"><div class="hero-grid"><section>'+
  '<div class="card showcase reveal in"><div class="lbl">Live showcase</div>'+slides.map((x,i)=>'<div class="slide'+(i?'':' on')+'"><h3>'+x[0]+'</h3><p class="muted">'+x[1]+'</p></div>').join('')+'<div class="dots">'+slides.map((x,i)=>'<i class="'+(i?'':'on')+'"></i>').join('')+'</div></div>'+
  '<div class="bento"><div class="card wide reveal in"><h3>Statutory-ready</h3><p class="muted">PF ECR, ESI, Maharashtra PT, TDS, bank salary upload (9 banks), Salary JV.</p></div>'+
  '<div class="card reveal in"><h3>RBAC + Audit</h3><p class="muted">Role-gated screens, hash-chained audit.</p></div>'+
@@ -853,6 +937,13 @@ function startCanvas(){
     for(let i=0;i<3;i++){const x=W*(.25+.25*i)+Math.sin(t+i*2)*70+(pointer.x-.5)*90,y=H*(.28+.14*i)+Math.cos(t*.8+i)*55+(pointer.y-.5)*70;
       const g=ctx.createRadialGradient(x,y,0,x,y,Math.max(W,H)*.42);g.addColorStop(0,`rgba(${cols[i]},.20)`);g.addColorStop(1,'transparent');
       ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
+    // dot-grid motion field (video-backdrop replacement)
+    const gap=34;ctx.fillStyle='rgba(255,255,255,.20)';
+    for(let gx=gap/2;gx<W;gx+=gap)for(let gy=gap/2;gy<H;gy+=gap){
+      const dx=gx-pointer.x*W,dy=gy-pointer.y*H,d=Math.sqrt(dx*dx+dy*dy);
+      const r=Math.max(.6,1.7-d/260+Math.sin(t*2+gx*.012+gy*.012)*.45);
+      ctx.globalAlpha=Math.max(.08,.5-d/900);ctx.beginPath();ctx.arc(gx,gy+Math.sin(t+gx*.01)*3,r,0,7);ctx.fill();}
+    ctx.globalAlpha=1;
     parts.forEach((p,i)=>{p.y-=p.s;p.x+=Math.sin(t*2+i)*.18+pointer.vx*8;if(p.y<-4){p.y=H+4;p.x=Math.random()*W;}
       ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fillStyle=`rgba(${cols[i%3]},.75)`;ctx.shadowBlur=9;ctx.shadowColor=`rgba(${cols[i%3]},.9)`;ctx.fill();ctx.shadowBlur=0;});
     // particle mesh links near pointer
