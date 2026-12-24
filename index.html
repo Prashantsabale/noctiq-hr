@@ -3,8 +3,7 @@
 <meta name="description" content="Noctiq HR — Autonomous Workforce, Payroll & Learning Intelligence">
 <meta name="theme-color" content="#f4f1fb"><title>Noctiq HR — HRMS, Payroll & Learning</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%236366f1'/%3E%3Cstop offset='.55' stop-color='%2306b6d4'/%3E%3Cstop offset='1' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23g)'/%3E%3Ctext x='50' y='68' font-size='58' font-family='sans-serif' font-weight='900' fill='white' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E">
-<style>
-/* Noctiq HR — Aesthetic formal professional design system.
+<style>/* Noctiq HR — Aesthetic formal professional design system.
    Light premium base, rich multi-colour palette, motion graphics retained.
    No black theme: deep navy text on pearl / lavender-mist / ivory gradients. */
 :root{
@@ -253,10 +252,13 @@ background:linear-gradient(92deg,var(--violet),var(--rose) 34%,var(--coral) 58%,
 @media(max-height:700px){.m-trust{margin-bottom:12px}.m-sub{margin-top:10px}.m-cta{margin-top:14px}}
 @media(prefers-reduced-motion:reduce){.m-anim,.m-headline span,.m-links a{opacity:1;transform:none;filter:none}.m-page::before,.m-page::after{animation:none}}
 
+.ai-card{border-top:4px solid var(--violet);background:linear-gradient(135deg,rgba(124,58,237,.07),rgba(6,182,212,.07),rgba(16,185,129,.07))}
+.ai-you{background:rgba(99,102,241,.10);border-radius:14px;padding:10px 14px}.ai-bot{background:rgba(16,185,129,.10);border-radius:14px;padding:10px 14px}
+.org-dept{margin:14px 0}.org-node{display:inline-block;background:linear-gradient(135deg,#eef2ff,#ecfeff);border:1px solid var(--border);border-radius:14px;padding:8px 14px;margin:4px;transition:transform .2s}.org-node:hover{transform:translateY(-3px)}
+textarea{display:block;margin:8px 0;padding:10px;border:1px solid var(--border);border-radius:12px;font:inherit}
 </style></head>
 <body><div id="root"></div>
-<script>
-// UBOS calculation engines (JS port of Kotlin domain rules)
+<script>// UBOS calculation engines (JS port of Kotlin domain rules)
 // Statutory: PF 12%+12%, ceiling 15000 till 2026-09-16, 25000 from 2026-09-17 (MoL&E/PIB via UBOS rule packs)
 // ESI employee 0.75% employer 3.25%, ceiling 21000 (ESIC). Maharashtra PT slabs. TDS new regime estimate.
 (function(g){
@@ -382,11 +384,46 @@ function slaStatus(ticket,nowIso){const created=new Date(ticket.createdAt||nowIs
  return{slaHours:hrs,elapsedHours:elapsed,breached,remainingHours:r2(hrs-elapsed)};}
 function assetBookValue(cost,purchaseDate,asOf,lifeYears){const years=Math.max(0,(new Date(asOf)-new Date(purchaseDate))/(365.25*864e5));
  const dep=Math.min(+cost||0,(+cost||0)*years/(+lifeYears||5));return{ageYears:r2(years),depreciation:r2(dep),bookValue:r2((+cost||0)-dep)};}
-const api={expenseSummary,okrScore,payrollAnomalies,slaStatus,assetBookValue,r2,pfCeiling,pf,esi,ptMH,tdsAnnual,payroll,pfEcr,bankCsv,emi,gratuity,fnf,leaveBalance,attendanceStatus,salaryJv,hashStr,auditAppend,auditVerify,parseCsv,validateEmployees,xorCrypt,xorDecrypt};
+/* ---- AI Assist (local, rule/ML-lite, no external API) ---- */
+function tokens(s){return String(s||'').toLowerCase().replace(/[^a-z0-9+#. ]/g,' ').split(/\s+/).filter(w=>w.length>2);}
+function resumeMatch(jd,resume){const need=[...new Set(tokens(jd))],have=new Set(tokens(resume));
+ if(!need.length)return{score:0,matched:[],missing:[]};
+ const matched=need.filter(w=>have.has(w)),missing=need.filter(w=>!have.has(w));
+ return{score:Math.round(matched.length/need.length*100),matched,missing};}
+function attritionRisk(emp,signals){signals=signals||{};let score=10;const reasons=[];
+ const yrs=emp.joiningDate?Math.max(0,(Date.now()-new Date(emp.joiningDate))/315576e5):3;
+ if(yrs<1){score+=12;reasons.push('Tenure < 1 year');} if(yrs>7){score+=8;reasons.push('Long tenure, growth may stall');}
+ if((signals.absentDays||0)>=5){score+=20;reasons.push(signals.absentDays+' absent days');}
+ if((signals.lateDays||0)>=8){score+=12;reasons.push(signals.lateDays+' late days');}
+ if((signals.leaveDays||0)>=15){score+=10;reasons.push('High leave usage');}
+ if(signals.noAppraisal){score+=15;reasons.push('No appraisal/objectives recorded');}
+ if(signals.lowRating){score+=18;reasons.push('Low performance rating');}
+ if(signals.grievance){score+=15;reasons.push('Open grievance');}
+ score=Math.min(97,score);
+ return{score,level:score>=65?'High':score>=40?'Medium':'Low',reasons};}
+const POS=['good','great','excellent','happy','supportive','growth','learning','team','flexible','appreciated','अच्छा','खुश'],NEG=['bad','poor','stress','overwork','toxic','unfair','delay','no growth','leave','resign','खराब','तनाव'];
+function sentiment(text){const s=String(text||'').toLowerCase();let p=0,n=0;
+ POS.forEach(w=>{if(s.includes(w))p++;});NEG.forEach(w=>{if(s.includes(w))n++;});
+ const score=p+n?Math.round(p/(p+n)*100):50;
+ return{score,label:score>=65?'Positive':score<=35?'Negative':'Neutral',positive:p,negative:n};}
+function forecast(series,periods){const v=(series||[]).map(Number).filter(x=>!isNaN(x));
+ if(!v.length)return[];if(v.length===1)return Array(periods||3).fill(v[0]);
+ const n=v.length,sx=n*(n-1)/2,sy=v.reduce((a,b)=>a+b,0),sxy=v.reduce((a,b,i)=>a+b*i,0),sxx=v.reduce((a,_,i)=>a+i*i,0);
+ const slope=(n*sxy-sx*sy)/(n*sxx-sx*sx||1),intercept=(sy-slope*sx)/n;
+ return Array.from({length:periods||3},(_,i)=>r2(Math.max(0,intercept+slope*(n+i))));}
+function ctcBreakup(annualCtc){const c=+annualCtc||0,basic=r2(c*0.4/12),hra=r2(basic*0.5);
+ const P=pf(basic),E=esi(r2(c/12)),gratuityM=r2(basic*15/26/12);
+ const special=r2(c/12-basic-hra-P.employer-E.employer-gratuityM);
+ return{annualCtc:c,monthly:{basic,hra,special,pfEmployer:P.employer,esiEmployer:E.employer,gratuity:gratuityM,gross:r2(basic+hra+Math.max(0,special))},
+  deductions:{pfEmployee:P.employee,esiEmployee:E.employee},netEstimate:r2(basic+hra+Math.max(0,special)-P.employee-E.employee)};}
+function calibration(rows){const v=(rows||[]).map(r=>+r.rating||0).filter(Boolean);
+ if(!v.length)return{avg:0,spread:0,note:'No ratings yet'};
+ const avg=r2(v.reduce((a,b)=>a+b,0)/v.length),spread=r2(Math.max(...v)-Math.min(...v));
+ return{avg,spread,note:avg>=4.5?'Possible rating inflation — calibrate':avg<=2.5?'Harsh ratings — review':'Distribution looks balanced'};}
+const api={resumeMatch,attritionRisk,sentiment,forecast,ctcBreakup,calibration,expenseSummary,okrScore,payrollAnomalies,slaStatus,assetBookValue,r2,pfCeiling,pf,esi,ptMH,tdsAnnual,payroll,pfEcr,bankCsv,emi,gratuity,fnf,leaveBalance,attendanceStatus,salaryJv,hashStr,auditAppend,auditVerify,parseCsv,validateEmployees,xorCrypt,xorDecrypt};
 if(typeof module!=='undefined'&&module.exports)module.exports=api; g.UBOSCalc=api;
 })(typeof window!=='undefined'?window:globalThis);
 
-</script><script>
 'use strict';
 const C=window.UBOSCalc;
 const I18N={
@@ -757,7 +794,7 @@ window.toggleMotionMenu=(open)=>{const b=$('mBurger'),m=$('mMenu'),o=$('mOverlay
 function landing(first){
  const slides=[['Command Dashboard','KPIs, attendance trend, approvals & announcements at a glance.'],['Real-Time Statutory Payroll','PF · ESI · PT · TDS computed live, payslips & bank files ready.'],['Biometric & Face Kiosk','Selfie, geo-fence, face-kiosk and biometric sync modes.'],['360° Performance & Hiring','OKRs, 360 reviews and a kanban hiring pipeline.'],['Learning Hub','Courses, assessments, OJT and team learning.']];
  const nav=[['Home','#top-home',1],['Product','#modules',0],['Modules','#modules',0],['Sign in','#login',0]];
- const stats=[['#',66,'','Core screens'],['<',3,'','Languages EN · HI · MR'],['%',9,'','Bank salary formats'],['*',2,'','Workspaces HRMS + Learning']];
+ const stats=[['#',113,'','Screens + AI Suite'],['<',3,'','Languages EN · HI · MR'],['%',9,'','Bank salary formats'],['*',2,'','Workspaces HRMS + Learning']];
  return '<div class="landing motion-landing" id="top-home"><div class="m-page">'+
  '<header class="m-header"><a class="m-logo" href="#top-home" aria-label="Noctiq HR home"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="#4f46e5" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17c1-6 6-9 12-8 3 .5 5 2 6 4"/><path d="M31 23c-1 6-6 9-12 8-3-.5-5-2-6-4"/><path d="M14 20h12"/></g><path d="M25 8l5 5-7 1zM15 32l-5-5 7-1z" fill="#f0563a"/></svg></a>'+
  '<nav class="m-nav" aria-label="Primary">'+nav.map(n=>'<a href="'+n[1]+'" class="'+(n[2]?'active':'')+'">'+n[0]+'</a>').join('')+'</nav>'+
@@ -830,7 +867,6 @@ window.doLogin=()=>{const u=val('li_user'),pw=val('li_pw');const err=m=>{const e
  sessionStorage.setItem('ubos-session',JSON.stringify(session));audit('LOGIN',u);render();};
 render();
 
-</script><script>
 'use strict';
 /* UBOS Web Portal upgrade (Noctic HR edition) — in-place additions.
    Loaded after app.js; extends menus/screens/RBAC without replacing existing 52 screens. */
@@ -975,7 +1011,176 @@ document.addEventListener('keydown',e=>{
 render();
 })();
 
-</script><script>
+'use strict';
+/* Noctiq HR platform upgrade: UBOS+Ascent+Keka+SAP+greytHR+Workday+PeopleHR+IBM+TCS+Cognizant+Zoho inspired
+   functional screens + local AI Assist. Loaded after upgrade.js, in-place extension. */
+(function(){
+const COLL=['offers','roster','leaveEncash','arrears','appraisalCycles','succession','grievances','disciplinary',
+'surveys','surveyResponses','manpower','budgets','complianceCalendar','statRegisters','approvalChains','customForms',
+'webhooks','certificates','skills','timesheets','probation','transfers','letters','travel','exitInterviews','referrals','vendors','visitors','canteen','transport','insurance','loansAdvances','goalsLibrary','competencies','careerPaths','jobDescriptions','shiftSwaps','overtimeRequests','compOff','wfhRequests','gatePasses','meetingRooms','surveysPulse'];
+COLL.forEach(c=>{if(!Array.isArray(DB[c]))DB[c]=[];});
+if(!DB.aiChat)DB.aiChat=[];
+const G=(coll,fields,cols)=>[coll,fields,cols||fields];
+Object.assign(GENERIC,{
+ offers:G('offers',['candidate','position','ctc','joiningDate','status'],['candidate','position','ctc','joiningDate','status']),
+ roster:G('roster',['employee','week','mon','tue','wed','thu','fri','sat','sun','status']),
+ leaveEncash:G('leaveEncash',['employee','leaveType','days','amount','status']),
+ arrears:G('arrears',['employee','period','reason','amount','status']),
+ appraisalCycles:G('appraisalCycles',['name','period','selfReviewDue','managerReviewDue','status']),
+ succession:G('succession',['role','incumbent','successor','readiness','status']),
+ grievances:G('grievances',['employee','category','description','assignedTo','status'],['employee','category','assignedTo','status']),
+ disciplinary:G('disciplinary',['employee','incident','action','date','status']),
+ surveys:G('surveys',['title','audience','questions','closeDate','status']),
+ manpower:G('manpower',['department','role','planned','current','gap','status']),
+ budgets:G('budgets',['department','head','annualBudget','spent','status']),
+ complianceCalendar:G('complianceCalendar',['item','authority','dueDate','frequency','owner','status']),
+ statRegisters:G('statRegisters',['register','period','entries','status']),
+ approvalChains:G('approvalChains',['process','level1','level2','level3','status']),
+ customForms:G('customForms',['name','entity','fields','workflow','status']),
+ webhooks:G('webhooks',['name','event','url','status'],['name','event','status']),
+ certificates:G('certificates',['employee','course','issuedDate','expiryDate','status']),
+ skills:G('skills',['employee','skill','level','certified','status']),
+ timesheets:G('timesheets',['employee','project','week','hours','status']),
+ probation:G('probation',['employee','joiningDate','probationEnd','reviewer','status']),
+ transfers:G('transfers',['employee','fromDept','toDept','type','effectiveDate','status']),
+ letters:G('letters',['employee','letterType','date','status']),
+ travel:G('travel',['employee','destination','fromDate','toDate','advance','status']),
+ exitInterviews:G('exitInterviews',['employee','reason','feedback','rehire','status']),
+ referrals:G('referrals',['referrer','candidate','position','bonus','status']),
+ vendors:G('vendors',['name','service','contractEnd','status']),
+ visitors:G('visitors',['name','host','purpose','inTime','status']),
+ canteen:G('canteen',['employee','date','meal','amount','status']),
+ transport:G('transport',['employee','route','pickupPoint','status']),
+ insurance:G('insurance',['employee','policy','sumInsured','dependents','status']),
+ goalsLibrary:G('goalsLibrary',['title','category','kpi','status']),
+ competencies:G('competencies',['name','category','levels','status']),
+ careerPaths:G('careerPaths',['fromRole','toRole','skillsNeeded','status']),
+ jobDescriptions:G('jobDescriptions',['title','department','skills','experience','status']),
+ shiftSwaps:G('shiftSwaps',['employee','swapWith','date','status']),
+ overtimeRequests:G('overtimeRequests',['employee','date','hours','reason','status']),
+ compOff:G('compOff',['employee','workedDate','expiryDate','status']),
+ wfhRequests:G('wfhRequests',['employee','fromDate','toDate','reason','status']),
+ gatePasses:G('gatePasses',['employee','purpose','outTime','inTime','status']),
+ meetingRooms:G('meetingRooms',['room','date','fromTime','toTime','bookedBy','status'])});
+const NEW=['aiAssistant','aiInsights','aiHiring','aiLetters','orgChart','ctcCalc','featureCatalog',
+'offers','roster','leaveEncash','arrears','appraisalCycles','succession','grievances','disciplinary','surveys',
+'manpower','budgets','complianceCalendar','statRegisters','approvalChains','customForms','webhooks','certificates',
+'skills','timesheets','probation','transfers','letters','travel','exitInterviews','referrals','vendors','visitors',
+'canteen','transport','insurance','goalsLibrary','competencies','careerPaths','jobDescriptions','shiftSwaps',
+'overtimeRequests','compOff','wfhRequests','gatePasses','meetingRooms'];
+['HR','Manager'].forEach(r=>NEW.forEach(s=>{if(DB.roles[r]&&!DB.roles[r].includes(s))DB.roles[r].push(s);}));
+['aiAssistant','aiLetters','orgChart','ctcCalc','featureCatalog','surveys','skills','timesheets','certificates','referrals','canteen','transport','insurance','shiftSwaps','overtimeRequests','compOff','wfhRequests','gatePasses','meetingRooms','travel','letters']
+ .forEach(s=>{if(DB.roles.Employee&&!DB.roles.Employee.includes(s))DB.roles.Employee.push(s);});
+save();
+const card=(t,b)=>'<div class="card ai-card"><h3>'+t+'</h3>'+b+'</div>';
+const kpis=a=>'<div class="grid">'+a.map(x=>'<div class="card"><div class="lbl">'+x[0]+'</div><div class="kpi">'+x[1]+'</div></div>').join('')+'</div>';
+function signals(e){const att=DB.attendance.filter(a=>a.employeeId===e.id||a.employee===e.name);
+ return{absentDays:att.filter(a=>a.status==='ABSENT').length,lateDays:att.filter(a=>String(a.status).startsWith('LATE')).length,
+ leaveDays:DB.leaves.filter(l=>(l.employeeId===e.id||l.employee===e.name)&&l.status==='Approved').length,
+ noAppraisal:!DB.objectives.some(o=>o.employee===e.name),grievance:DB.grievances.some(g=>g.employee===e.name&&g.status!=='Closed')};}
+function aiAnswer(q){q=String(q||'').toLowerCase();const td=today();
+ const pend=DB.requests.filter(r=>r.status==='Pending').length+DB.leaves.filter(l=>l.status==='Pending').length;
+ if(/headcount|employee|कर्मचारी|staff/.test(q))return 'Total employees: '+DB.employees.length+' across '+new Set(DB.employees.map(e=>e.department)).size+' departments.';
+ if(/pending|approval|मंज़ूर|अनुमोदन/.test(q))return 'Pending approvals: '+pend+' (requests + leave). Approvals screen me action le sakte hain.';
+ if(/payroll|salary|वेतन|पगार/.test(q)){const r=DB.payrollRuns[DB.payrollRuns.length-1];
+  return r?'Last payroll run ('+r.month+'): '+r.rows.length+' employees, net ₹'+Math.round(r.rows.reduce((s,x)=>s+x.net,0))+'.':'Abhi payroll run nahi hua. Payroll Run screen se chalayein.';}
+ if(/present|attendance|उपस्थित|हजेरी/.test(q))return 'Aaj present: '+DB.attendance.filter(a=>a.date===td&&String(a.status).startsWith('PRESENT')).length+', on leave: '+DB.leaves.filter(l=>l.status==='Approved'&&l.from<=td&&l.to>=td).length+'.';
+ if(/leave|छुट्टी|रजा/.test(q))return 'Pending leave: '+DB.leaves.filter(l=>l.status==='Pending').length+', approved total: '+DB.leaves.filter(l=>l.status==='Approved').length+'.';
+ if(/candidate|hiring|recruit/.test(q))return 'Candidates: '+DB.candidates.length+' ('+DB.candidates.filter(c=>c.stage==='Hired').length+' hired), open requisitions: '+DB.requisitions.filter(r=>r.status!=='Closed').length+'.';
+ if(/attrition|risk|resign/.test(q)){const hi=DB.employees.map(e=>({e,r:C.attritionRisk(e,signals(e))})).filter(x=>x.r.level==='High');
+  return hi.length?'High attrition risk: '+hi.map(x=>x.e.name+' ('+x.r.score+'%)').join(', ')+'. AI Insights me details.':'Koi high attrition risk nahi dikh raha.';}
+ if(/help|kya|features/.test(q))return 'Main headcount, approvals, payroll, attendance, leave, hiring aur attrition par jawab de sakta hoon. Feature Catalog me saare features dekhein.';
+ return 'Samajh nahi aaya. Try: "headcount", "pending approvals", "payroll summary", "aaj present kitne", "attrition risk".';}
+function aiAssistantScreen(){return card('✨ AI Assistant (local AI — data browser se bahar nahi jata)',
+ '<p class="muted">Natural language me poochho: headcount · pending approvals · payroll summary · aaj present · attrition risk</p>'+
+ '<div id="aiLog">'+DB.aiChat.slice(-12).map(m=>'<p class="'+(m.who==='you'?'ai-you':'ai-bot')+'"><b>'+(m.who==='you'?'You':'✨ AI')+':</b> '+esc(m.text)+'</p>').join('')+'</div>'+
+ '<input id="ai_q" placeholder="Ask AI…" style="min-width:60%" onkeydown="if(event.key===\'Enter\')askAI()"> <button onclick="askAI()">Ask ✨</button>');}
+window.askAI=()=>{const q=val('ai_q');if(!q)return;DB.aiChat.push({who:'you',text:q},{who:'ai',text:aiAnswer(q)});
+ audit('AI','assistant query');save();render();};
+function aiInsightsScreen(){const risks=DB.employees.map(e=>{const r=C.attritionRisk(e,signals(e));
+  return{employee:e.name,department:e.department,risk:r.score+'%',level:r.level,reasons:r.reasons.join('; ')||'—'};})
+  .sort((a,b)=>parseInt(b.risk)-parseInt(a.risk));
+ const monthly=DB.payrollRuns.map(r=>r.rows.reduce((s,x)=>s+x.net,0));
+ const fc=C.forecast(monthly.length?monthly:[DB.employees.reduce((s,e)=>s+(+e.basic||0)+(+e.hra||0)+(+e.allowances||0),0)],3);
+ const sent=DB.surveyResponses.map(r=>C.sentiment(r.feedback));
+ const avgSent=sent.length?Math.round(sent.reduce((s,x)=>s+x.score,0)/sent.length):null;
+ const cal=C.calibration(DB.reviews360);
+ const late=DB.attendance.filter(a=>String(a.status).startsWith('LATE')).length;
+ return kpis([['✨ High attrition risk',risks.filter(r=>r.level==='High').length],['✨ Pulse sentiment',avgSent==null?'No data':avgSent+'%'],
+  ['✨ Late marks',late],['✨ Next payroll forecast','₹'+Math.round(fc[0]||0)]])+
+ card('✨ Attrition Risk Scoring',risks.length?table(['employee','department','risk','level','reasons'],risks):'<p class="muted">'+t('empty')+'</p>')+
+ card('✨ Payroll Cost Forecast (next 3 months)',table(['month','forecastNet'],fc.map((v,i)=>({month:'+'+(i+1),'forecastNet':'₹'+Math.round(v)}))))+
+ card('✨ Performance Calibration','<p>Average 360 rating: <b>'+cal.avg+'</b> · spread '+cal.spread+'</p><p class="muted">'+cal.note+'</p>')+
+ card('✨ Leave & Attendance Insights','<p>Approved leaves: '+DB.leaves.filter(l=>l.status==='Approved').length+
+  ' · Late marks: '+late+' · Absent records: '+DB.attendance.filter(a=>a.status==='ABSENT').length+'</p>'+
+  '<p class="muted">Pattern alerts: zyada late/absent wale employees attrition table me upar dikhte hain.</p>')+
+ card('✨ Pulse Sentiment Analysis','<input id="sent_text" placeholder="Employee feedback likho…" style="min-width:60%"> <button onclick="checkSentiment()">Analyse</button><div id="sent_out"></div>');}
+window.checkSentiment=()=>{const s=C.sentiment(val('sent_text'));
+ $('sent_out').innerHTML='<p>Sentiment: <b>'+s.label+' ('+s.score+'%)</b> · positive signals '+s.positive+', negative '+s.negative+'</p>';
+ DB.surveyResponses.push({id:uid(),feedback:val('sent_text'),score:s.score});audit('AI','sentiment analysis');save();};
+function aiHiringScreen(){const jd=DB.jobDescriptions[0];
+ const ranked=DB.candidates.map(c=>{const m=C.resumeMatch((jd?jd.skills+' '+jd.title:'')+' '+c.position,(c.resume||'')+' '+(c.skills||'')+' '+c.position);
+  return{candidate:c.name,position:c.position,stage:c.stage||'Applied',match:m.score+'%',missing:m.missing.slice(0,5).join(', ')||'—'};})
+  .sort((a,b)=>parseInt(b.match)-parseInt(a.match));
+ return card('✨ AI Resume / JD Match & Candidate Ranking',
+  '<p class="muted">JD skills Job Descriptions se, resume text candidate ke resume/skills field se match hota hai (local keyword AI).</p>'+
+  '<textarea id="ai_jd" placeholder="JD skills paste karo (e.g. java spring sql payroll)" style="width:100%">'+esc(jd?jd.skills:'')+'</textarea>'+
+  '<textarea id="ai_resume" placeholder="Resume text paste karo" style="width:100%"></textarea>'+
+  '<button onclick="matchResume()">Match score ✨</button><div id="match_out"></div>')+
+  card('✨ Smart Candidate Ranking',ranked.length?table(['candidate','position','stage','match','missing'],ranked):'<p class="muted">'+t('empty')+'</p>');}
+window.matchResume=()=>{const m=C.resumeMatch(val('ai_jd'),val('ai_resume'));
+ $('match_out').innerHTML='<p>Match score: <b>'+m.score+'%</b><br>Matched: '+esc(m.matched.join(', ')||'—')+'<br>Missing: '+esc(m.missing.join(', ')||'—')+'</p>';
+ audit('AI','resume match '+m.score+'%');};
+function aiLettersScreen(){return card('✨ AI HR Letter Drafts',
+ '<select id="lt_type"><option>Offer Letter</option><option>Appointment Letter</option><option>Experience Letter</option><option>Relieving Letter</option><option>Increment Letter</option><option>Warning Letter</option></select>'+
+ '<input id="lt_name" placeholder="Employee name"><input id="lt_role" placeholder="Designation"><input id="lt_ctc" placeholder="CTC (optional)">'+
+ '<button onclick="draftLetter()">Draft ✨</button> <button class="sec" onclick="downloadLetter()">Download</button>'+
+ '<pre id="lt_out" style="white-space:pre-wrap"></pre>');}
+window.draftLetter=()=>{const type=val('lt_type'),name=val('lt_name')||'[Name]',role=val('lt_role')||'[Designation]',ctc=val('lt_ctc');
+ const body={ 'Offer Letter':'We are pleased to offer you the position of '+role+(ctc?' at an annual CTC of ₹'+ctc:'')+'. Please confirm acceptance within 7 days.',
+ 'Appointment Letter':'You are appointed as '+role+' with effect from your joining date, on the terms shared with you.',
+ 'Experience Letter':'This is to certify that '+name+' worked with us as '+role+'. We wish them success ahead.',
+ 'Relieving Letter':name+' ('+role+') has been relieved from duties after completing handover and clearance.',
+ 'Increment Letter':'Your compensation has been revised'+(ctc?' to an annual CTC of ₹'+ctc:'')+' in recognition of your performance as '+role+'.',
+ 'Warning Letter':'This is a formal warning regarding conduct/performance as '+role+'. Improvement is expected within 30 days.'}[type];
+ $('lt_out').textContent=DB.company.name+'\nDate: '+today()+'\n\n'+type+'\n\nDear '+name+',\n\n'+body+'\n\nFor '+DB.company.name+'\nHR Department\n\n(AI draft — HR review ke baad hi issue karein)';
+ DB.letters.push({id:uid(),employee:name,letterType:type,date:today(),status:'Draft'});audit('AI','letter draft '+type);save();};
+window.downloadLetter=()=>download('letter.txt',$('lt_out').textContent||'');
+function orgChartScreen(){const dept={};DB.employees.forEach(e=>{(dept[e.department]=dept[e.department]||[]).push(e);});
+ return card('🏢 Organisation Chart','<p><b>'+esc(DB.company.name)+'</b></p>'+
+ (Object.keys(dept).length?Object.entries(dept).map(([d,es])=>'<div class="org-dept"><h4>'+esc(d)+' ('+es.length+')</h4>'+
+  es.map(e=>'<span class="org-node">'+esc(e.name)+'<br><span class="muted">'+esc(e.designation||'')+'</span></span>').join('')+'</div>').join('')
+ :'<p class="muted">'+t('empty')+'</p>'));}
+function ctcScreen(){return card('💰 CTC Breakup Calculator',
+ '<input id="ctc_annual" type="number" placeholder="Annual CTC ₹"><button onclick="calcCtc()">Calculate</button><div id="ctc_out"></div>'+
+ '<p class="muted">Basic 40% CTC, HRA 50% basic, PF/ESI employer cost, gratuity provision — estimate, final structure HR policy se confirm karein.</p>');}
+window.calcCtc=()=>{const b=C.ctcBreakup(+val('ctc_annual'));
+ $('ctc_out').innerHTML=table(['component','monthly'],Object.entries(b.monthly).map(([k,v])=>({component:k,monthly:'₹'+v})))+
+ '<p>Employee deductions PF ₹'+b.deductions.pfEmployee+' + ESI ₹'+b.deductions.esiEmployee+' · <b>Net estimate ₹'+b.netEstimate+'</b></p>';
+ audit('CALC','CTC breakup '+b.annualCtc);};
+function catalogScreen(){const screens=new Set();MENUS.forEach(m=>m[2].forEach(s=>screens.add(s[0])));
+ const genericActions=Object.keys(GENERIC).length*4; // add/delete/export/search per CRUD screen
+ const processes=['Leave apply→approve→balance','Payroll run→payslip→bank file','Candidate→offer→onboarding','Expense→approve','Helpdesk SLA','FnF settlement','AI attrition scoring','AI resume match','AI letter draft','CTC breakup','Forecast','Sentiment','Audit hash-chain','Backup/restore','Import validation','Approval chains','Compliance calendar alerts'];
+ return kpis([['Web screens',screens.size],['CRUD feature modules',Object.keys(GENERIC).length],
+  ['Feature actions (CRUD+export)',genericActions],['Automated processes',processes.length]])+
+ card('📚 Feature Catalog — Web vs UBOS App','<p>Web portal: <b>'+screens.size+' screens</b>, '+
+  Object.keys(GENERIC).length+' CRUD modules, '+genericActions+'+ feature actions, '+processes.length+' automated processes, plus AI suite (web-only).</p>'+
+  '<p class="muted">UBOS Android app ledger: 1,189 feature rows me DONE 120 implemented-verified (B57); web portal ke screens+actions+processes us implemented set se zyada hain, aur AI/platform extras web-only hain.</p>'+
+  table(['process'],processes.map(p=>({process:p}))));}
+NEW.forEach(s=>{if(GENERIC[s])SPECIAL[s]=()=>genericScreen(s);});
+Object.assign(SPECIAL,{aiAssistant:aiAssistantScreen,aiInsights:aiInsightsScreen,aiHiring:aiHiringScreen,
+ aiLetters:aiLettersScreen,orgChart:orgChartScreen,ctcCalc:ctcScreen,featureCatalog:catalogScreen});
+const idx=MENUS.findIndex(m=>m[0]==='HRMS'&&m[1]==='INSIGHTS');
+MENUS.splice(idx<0?MENUS.length:idx,0,
+ ['HRMS','✨ AI SUITE',[['aiAssistant','✨ AI Assistant'],['aiInsights','✨ AI Insights'],['aiHiring','✨ AI Hiring Match'],['aiLetters','✨ AI Letters'],['anomaly','✨ Payroll Anomaly AI']]],
+ ['HRMS','TALENT & GROWTH',[['offers','Offer Letters'],['jobDescriptions','Job Descriptions'],['referrals','Referrals'],['appraisalCycles','Appraisal Cycles'],['succession','Succession Planning'],['skills','Skills Matrix'],['competencies','Competencies'],['careerPaths','Career Paths'],['goalsLibrary','Goals Library'],['certificates','Certificates']]],
+ ['HRMS','TIME & WORK',[['roster','Shift Roster'],['shiftSwaps','Shift Swaps'],['overtimeRequests','Overtime Requests'],['compOff','Comp-Off'],['wfhRequests','WFH Requests'],['timesheets','Timesheets'],['gatePasses','Gate Passes'],['meetingRooms','Meeting Rooms']]],
+ ['HRMS','PAY & BENEFITS+',[['ctcCalc','CTC Calculator'],['leaveEncash','Leave Encashment'],['arrears','Arrears'],['insurance','Insurance & Benefits'],['canteen','Canteen'],['transport','Transport']]],
+ ['HRMS','PEOPLE OPS+',[['orgChart','Org Chart'],['probation','Probation & Confirmation'],['transfers','Transfers & Promotions'],['grievances','Grievance / POSH'],['disciplinary','Disciplinary'],['exitInterviews','Exit Interviews'],['letters','HR Letters'],['surveys','Surveys & Pulse'],['travel','Travel Requests']]],
+ ['HRMS','ENTERPRISE',[['manpower','Manpower Planning'],['budgets','HR Budgets'],['complianceCalendar','Compliance Calendar'],['statRegisters','Statutory Registers'],['approvalChains','Approval Chains'],['customForms','Custom Forms & Workflows'],['webhooks','API & Webhooks'],['vendors','Vendors'],['visitors','Visitors'],['featureCatalog','Feature Catalog']]]);
+render();
+})();
+
 'use strict';
 /* Noctiq HR motion layer — vanilla canvas/CSS equivalents of prompt VFX (no CDN). */
 (function(){
@@ -1047,5 +1252,4 @@ window.noctiqSkeleton=()=>{if(reduced)return;const d=document.createElement('div
 new MutationObserver(()=>{clearTimeout(window._fxT);window._fxT=setTimeout(enhance,30);}).observe(document.getElementById('root'),{childList:true});
 enhance();
 })();
-
 </script></body></html>
